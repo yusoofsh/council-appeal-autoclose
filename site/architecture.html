@@ -180,34 +180,22 @@ footer .fira{font-family:var(--font-mono);font-size:11px}
       </div>
       <script type="text/plain" class="diagram-source">
 flowchart TD
-  subgraph PUBLIC["PUBLIC ZONE — internet"]
-    CUST["👤 Customer<br/>submits an appeal"]
-  end
-
-  subgraph APP["Spring Boot app · port 8081"]
-    CTRL["AppealController<br/>POST /appeals · GET /appeals<br/>POST /{id}/respond"]
-    SYNC["AppealSyncScheduler<br/>cron 0 */5 * * * *"]
-    CLOSE["AppealAutoCloseScheduler<br/>cron 0 * * * * *"]
-  end
-
-  subgraph INET[("internet_db — raw appeals")]
-    T1[("appeals<br/>id · customer_name<br/>subject · message<br/>submitted_at")]
-  end
-
-  subgraph INTRA[("intranet_db — staff workflow")]
-    T2[("intranet_appeals<br/>same id + status · officer_response<br/>responded_at · closed_at<br/>close_reason · last_updated")]
-  end
-
-  UI["🖥️ React staff UI<br/>Vite dev server :5173<br/>proxies /appeals"]
+  CUST["👤 Customer<br/>submits an appeal"]
+  CTRL["AppealController<br/>POST /appeals · GET /appeals<br/>POST /appeals/{id}/respond"]
+  SYNC["AppealSyncScheduler<br/>cron 0 */5 * * * *"]
+  CLOSE["AppealAutoCloseScheduler<br/>cron 0 * * * * *"]
+  T1[("internet_db — appeals<br/>id · customer_name · subject<br/>message · submitted_at")]
+  T2[("intranet_db — intranet_appeals<br/>same id + status · officer_response<br/>responded_at · closed_at<br/>close_reason · last_updated")]
+  UI["🖥️ React staff UI<br/>Vite dev server :5173<br/>proxies /appeals to :8081"]
 
   CUST -->|"POST /appeals"| CTRL
   CTRL -->|"writes ONLY here"| T1
-  SYNC -->|"reads all, existsById guard"| T1
+  SYNC -->|"reads all + existsById guard"| T1
   SYNC -->|"copies missing as OPEN"| T2
   CTRL -->|"reads ONLY here"| T2
   UI -->|"GET /appeals"| CTRL
   UI -->|"POST /{id}/respond"| CTRL
-  CLOSE -->|"AWAITING_CUSTOMER<br/>AND respondedAt < cutoff"| T2
+  CLOSE -->|"AWAITING_CUSTOMER<br/>AND respondedAt &lt; cutoff"| T2
       </script>
     </div>
   </section>
@@ -697,10 +685,15 @@ flowchart TD
     }, { passive: false });
 
     new ResizeObserver(() => { if (svgW) { setAdaptiveHeight(); fitDiagram(); } }).observe(wrap);
-    render();
+    return render();
   }
 
-  document.querySelectorAll('.diagram-shell').forEach(initDiagram);
+  // Serialise renders: mermaid v11 render() is not safe to run concurrently.
+  (async () => {
+    for (const shell of document.querySelectorAll('.diagram-shell')) {
+      await initDiagram(shell);
+    }
+  })();
 </script>
 
 </body>
