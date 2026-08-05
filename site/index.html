@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Demo — Council Appeal Auto-Close</title>
+<meta name="description" content="Interactive in-browser simulation of the two-database council appeal system: sync job, auto-close job, 7-day boundary proof.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-mono:'Fira Code','SF Mono',Consolas,monospace;
+  --bg:#f6f3ec;
+  --surface:#fffdf7;
+  --surface-2:#f1ecdf;
+  --border:#ddd5c2;
+  --text:#24313e;
+  --text-dim:#66727e;
+  --blue:#2b5d8a;
+  --blue-dim:rgba(43,93,138,.09);
+  --gold:#a97d22;
+  --gold-dim:rgba(169,125,34,.10);
+  --teal:#3e8577;
+  --teal-dim:rgba(62,133,119,.10);
+  --brick:#b14e3a;
+  --brick-dim:rgba(177,78,58,.10);
+  --console-bg:#10151c;
+  --console-text:#c8d3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#171d26;
+    --surface:#1e2833;
+    --surface-2:#242f3d;
+    --border:rgba(255,255,255,.10);
+    --text:#e6e3d8;
+    --text-dim:#93a1b0;
+    --blue:#6fa8d8;
+    --blue-dim:rgba(111,168,216,.12);
+    --gold:#d9b256;
+    --gold-dim:rgba(217,178,86,.12);
+    --teal:#63b3a2;
+    --teal-dim:rgba(99,179,162,.12);
+    --brick:#e07a5f;
+    --brick-dim:rgba(224,122,95,.12);
+    --console-bg:#0c1017;
+    --console-text:#c8d3de;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  min-height:100dvh;
+  padding-bottom:64px;
+}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:50;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.header-inner{
+  max-width:1280px;margin:0 auto;padding:14px 24px;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.2px;white-space:nowrap}
+.brand small{display:block;font-family:var(--font-mono);font-weight:400;font-size:10px;color:var(--text-dim)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{
+  font-size:13px;font-weight:600;color:var(--text-dim);
+  padding:6px 12px;border-radius:8px;
+}
+nav a:hover{background:var(--surface-2);text-decoration:none;color:var(--text)}
+nav a.active{color:var(--blue);background:var(--blue-dim)}
+
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+/* ---------- hero ---------- */
+.hero{padding:40px 0 8px}
+.hero h1{font-size:34px;letter-spacing:-.8px;line-height:1.1;margin-bottom:10px;text-wrap:balance}
+.hero p{max-width:760px;font-size:15px;line-height:1.7;color:var(--text-dim)}
+.hero .tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tag{
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  padding:4px 10px;border-radius:99px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text-dim);
+}
+.tag b{font-weight:600}
+
+/* ---------- control bar ---------- */
+.controlbar{
+  position:sticky;top:65px;z-index:40;
+  margin-top:24px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 18px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  box-shadow:0 6px 24px rgba(36,49,62,.06);
+}
+.clock{
+  font-family:var(--font-mono);font-size:13px;font-weight:500;
+  padding:8px 14px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:2px;min-width:200px;
+}
+.clock small{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.6px}
+.ctl-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctl-group > span{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.6px}
+button{
+  font-family:var(--font-body);font-size:13px;font-weight:600;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:8px;padding:8px 14px;cursor:pointer;
+  transition:transform .05s ease, background .15s ease, border-color .15s ease;
+}
+button:hover{background:var(--surface-2)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+button.danger-soft{background:var(--brick-dim);border-color:transparent;color:var(--brick)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.autorun{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim)}
+.autorun input{accent-color:var(--blue)}
+.next-ticks{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);min-width:170px}
+
+/* ---------- main layout ---------- */
+.panels{
+  display:grid;
+  grid-template-columns:minmax(0,5fr) 44px minmax(0,7fr);
+  gap:0 16px;
+  margin-top:24px;
+  align-items:stretch;
+}
+@media(max-width:960px){
+  .panels{grid-template-columns:1fr}
+  .bridge{display:none}
+}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  min-width:0;
+}
+.panel > h2{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+  color:var(--text-dim);display:flex;align-items:center;gap:8px;margin-bottom:4px;
+}
+.panel .subnote{font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.5}
+.db-badge{
+  font-family:var(--font-mono);font-size:10px;font-weight:500;
+  padding:2px 8px;border-radius:6px;background:var(--blue-dim);color:var(--blue);
+}
+.db-badge.gold{background:var(--gold-dim);color:var(--gold)}
+.cron-badge{
+  margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);
+}
+
+/* bridge arrow between databases */
+.bridge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative}
+.bridge .arrow{
+  width:44px;height:44px;border-radius:50%;
+  border:1.5px dashed var(--border);background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-dim);font-size:18px;
+  transition:all .3s ease;
+}
+.bridge .lbl{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);writing-mode:vertical-rl;letter-spacing:1px}
+.bridge.flow .arrow{border-color:var(--teal);color:var(--teal);background:var(--teal-dim);transform:scale(1.12)}
+
+/* ---------- internet table ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px}
+caption{caption-side:top;text-align:left;font-size:11px;color:var(--text-dim);padding-bottom:8px}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-dim);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+td{padding:8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:break-word}
+tr:last-child td{border-bottom:none}
+.idcell{font-family:var(--font-mono);font-size:12px;color:var(--text-dim);white-space:nowrap}
+.agecell{font-family:var(--font-mono);font-size:11px;white-space:nowrap}
+.new-row td{animation:rowFlash 1.1s ease}
+@keyframes rowFlash{0%{background:var(--teal-dim)}100%{background:transparent}}
+.pending-chip{
+  font-family:var(--font-mono);font-size:9px;color:var(--gold);
+  border:1px solid var(--gold);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap;
+}
+
+/* ---------- submit form ---------- */
+.submit-form{margin-top:18px;border-top:1px dashed var(--border);padding-top:16px}
+.submit-form h3{font-size:12px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.http-method{font-family:var(--font-mono);font-size:10px;font-weight:600;background:var(--teal-dim);color:var(--teal);padding:2px 7px;border-radius:5px}
+.submit-form input,.submit-form textarea{
+  width:100%;font-family:var(--font-body);font-size:13px;color:var(--text);
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;margin-bottom:8px;
+}
+.submit-form textarea{resize:vertical}
+.form-hint{font-size:11px;color:var(--text-dim);line-height:1.5;margin-top:8px}
+
+/* ---------- staff cards ---------- */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.appeal-card{
+  border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg);
+  cursor:pointer;transition:border-color .15s ease,transform .1s ease;
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+}
+.appeal-card:hover{border-color:var(--blue);transform:translateY(-1px)}
+.appeal-card h4{font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+.appeal-card .meta{font-size:12px;color:var(--text-dim)}
+.appeal-card .meta b{color:var(--text);font-weight:600}
+.status-chip{
+  align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+  padding:3px 9px;border-radius:99px;
+}
+.status-open{background:var(--blue-dim);color:var(--blue)}
+.status-awaiting{background:var(--gold-dim);color:var(--gold)}
+.status-closed{background:var(--surface-2);color:var(--text-dim)}
+.agebar{height:5px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.agebar > i{display:block;height:100%;background:var(--teal);transition:width .4s ease,background .4s ease}
+.agebar > i.stale{background:var(--brick)}
+.agebar-note{font-family:var(--font-mono);font-size:10px;color:var(--text-dim)}
+.agebar-note .stale{color:var(--brick);font-weight:600}
+.empty-queue{font-size:13px;color:var(--text-dim);padding:18px 6px;line-height:1.6}
+
+/* ---------- detail view ---------- */
+.detail-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.detail-head h3{font-size:17px;letter-spacing:-.2px;flex:1;min-width:200px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px;margin-bottom:14px}
+.kv dt{color:var(--text-dim)}.kv dd{font-weight:500;overflow-wrap:break-word}
+.msg-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+.msg-box h5{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-dim);margin-bottom:6px}
+.msg-box p{font-size:13.5px;line-height:1.6;overflow-wrap:break-word}
+.msg-box em{font-size:12px;color:var(--text-dim)}
+.close-box{background:var(--brick-dim);border:1px solid transparent;border-radius:10px;padding:14px;margin-bottom:12px;font-size:13px}
+.close-box b{color:var(--brick)}
+.response-form textarea{
+  width:100%;font-family:var(--font-body);font-size:13px;color:var(--text);
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:8px 0;resize:vertical;
+}
+.response-form h5{font-size:11px;font-weight:700;margin-bottom:2px}
+
+/* ---------- bottom: console + proofs ---------- */
+.bottom-grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:16px;margin-top:24px}
+@media(max-width:960px){.bottom-grid{grid-template-columns:1fr}}
+.console{
+  background:var(--console-bg);color:var(--console-text);
+  border-radius:var(--radius);border:1px solid rgba(255,255,255,.08);
+  font-family:var(--font-mono);font-size:11.5px;line-height:1.75;
+  padding:14px 16px;height:300px;overflow-y:auto;
+}
+.console .ln{white-space:pre-wrap;overflow-wrap:anywhere}
+.console .t{color:#5b6b7d}
+.console .job{color:#e6edf3;font-weight:600}
+.console .sync{color:#7dc4e4}
+.console .close{color:#ed8796}
+.console .http{color:#a6da95}
+.console .info{color:#8a94a3}
+.console .warp{color:#f5a97f}
+.proofs{display:flex;flex-direction:column;gap:8px}
+.proof{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+  font-size:12.5px;line-height:1.5;color:var(--text-dim);
+  transition:border-color .3s ease;
+}
+.proof .box{
+  flex:none;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--border);
+  margin-top:1px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:transparent;transition:all .3s ease;
+}
+.proof.done{border-color:var(--teal)}
+.proof.done .box{background:var(--teal);border-color:var(--teal);color:#fff}
+.proof.pending .box{border-color:var(--gold);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.proof.pending .box{animation:none}}
+
+.sectionhead{margin-top:36px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sectionhead h2{font-size:19px;letter-spacing:-.3px}
+.sectionhead span{font-size:12px;color:var(--text-dim)}
+
+footer{margin-top:56px;padding:24px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-dim)}
+footer .fira{font-family:var(--font-mono);font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">Council Appeal Auto-Close<small>Spring Boot 3 · two H2 databases · cron workflow</small></div>
+    <nav>
+      <a href="index.html" class="active">Live demo</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="decisions.html">Decisions</a>
+      <a href="https://github.com/yusoofsh/council-appeal-autoclose" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>The whole system, running in your browser</h1>
+    <p>
+      A faithful client-side simulation of the production code. Both databases, both cron jobs, both REST
+      writes — re-implemented in JavaScript with the same rules: sync copies by <code>existsById</code>,
+      auto-close requires <code>status = AWAITING_CUSTOMER</code> <b>and</b> <code>respondedAt &lt; now − 7 days</code>.
+      Warp the clock to watch the 7-day boundary do its work.
+    </p>
+    <div class="tagrow">
+      <span class="tag">seed: <b>6 appeals</b>, mixed ages</span>
+      <span class="tag">sync job: <b>every 10s</b> here · 5min real</span>
+      <span class="tag">auto-close: <b>every 14s</b> here · 1min real</span>
+      <span class="tag">staleness: <b>7 days</b> from officer reply</span>
+    </div>
+  </section>
+
+  <div class="controlbar">
+    <div class="clock">
+      <small>simulation clock</small>
+      <span id="sim-clock">—</span>
+    </div>
+    <div class="ctl-group">
+      <span>time warp</span>
+      <button type="button" data-warp="1">+1 hour</button>
+      <button type="button" data-warp="24">+1 day</button>
+      <button type="button" data-warp="96">+4 days</button>
+    </div>
+    <div class="ctl-group">
+      <span>jobs</span>
+      <button type="button" id="btn-sync">Run sync now</button>
+      <button type="button" id="btn-autoclose">Run auto-close now</button>
+    </div>
+    <label class="autorun">
+      <input type="checkbox" id="autorun" checked>
+      auto-run
+      <span class="next-ticks" id="next-ticks"></span>
+    </label>
+    <button type="button" class="danger-soft" id="btn-reset">Reset simulation</button>
+  </div>
+
+  <div class="panels">
+    <!-- PUBLIC SIDE -->
+    <section class="panel" aria-label="Public internet database">
+      <h2><span class="db-badge">internet_db</span> public submissions</h2>
+      <p class="subnote">
+        Raw appeals, exactly as submitted. No workflow state lives here.
+        <code>POST /appeals</code> writes <b>only</b> to this database.
+      </p>
+      <div style="overflow-x:auto">
+        <table id="internet-table">
+          <thead><tr><th>id</th><th>customer</th><th>subject</th><th>submitted</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <form class="submit-form" id="appeal-form">
+        <h3><span class="http-method">POST</span> /appeals — submit as a customer</h3>
+        <input id="f-name" placeholder="Customer name" required maxlength="80">
+        <input id="f-subject" placeholder="Subject" required maxlength="120">
+        <textarea id="f-message" rows="3" placeholder="Message" required maxlength="2000"></textarea>
+        <button type="submit" class="primary">Submit appeal</button>
+        <p class="form-hint">
+          Watch the intranet side: the appeal is deliberately <b>invisible to staff</b> until the next sync tick.
+          That delay is correct behaviour, not a bug.
+        </p>
+      </form>
+    </section>
+
+    <div class="bridge" id="bridge" aria-hidden="true">
+      <div class="arrow">→</div>
+      <div class="lbl">SYNC JOB</div>
+    </div>
+
+    <!-- STAFF SIDE -->
+    <section class="panel" aria-label="Staff intranet database">
+      <h2><span class="db-badge gold">intranet_db</span> staff workflow <span class="cron-badge" id="cutoff-badge"></span></h2>
+      <p class="subnote">
+        The staff copy. Status moves forward only: Open → Awaiting customer → Closed.
+        <code>GET /appeals</code> reads <b>only</b> from here.
+      </p>
+      <div id="staff-list" class="staff-grid"></div>
+      <div id="staff-detail" hidden></div>
+    </section>
+  </div>
+
+  <div class="sectionhead">
+    <h2>Job console</h2>
+    <span>same log lines the Spring Boot app prints</span>
+  </div>
+  <div class="bottom-grid">
+    <div class="console" id="console" aria-live="polite"></div>
+    <div class="proofs" id="proofs"></div>
+  </div>
+
+</div>
+
+<footer>
+  <div>Simulation of <b>council-appeal-autoclose</b> · all state is in-memory, resets on reload</div>
+  <div class="fira" style="margin-top:6px">github.com/yusoofsh/council-appeal-autoclose</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= simulation core ================= */
+
+var HOUR = 3600e3, DAY = 86400e3, STALE_DAYS = 7;
+var CLOSE_REASON = 'auto-closed: no customer reply';
+
+var simNow;              // simulated "now" (ms epoch)
+var internetDb = [];     // internet_db.appeals
+var intranetDb = [];     // intranet_db.intranet_appeals
+var nextId;
+var selectedId = null;
+var responseText = '';
+var counts = {syncs:0, autoTicks:0};
+var originalClosedReason6 = null;
+
+var proofs = [
+  {key:'p4',   label:'Appeal 4 — replied 8 days ago — gets auto-closed by the job', done:false, pending:false},
+  {key:'p5',   label:'Appeal 5 — replied 6 days ago — survives while inside the 7-day window', done:false, pending:false},
+  {key:'p3',   label:'Appeal 3 (OPEN, never answered) is never closed by the job', done:false, pending:false},
+  {key:'p6',   label:'Appeal 6 (already CLOSED) is never re-stamped', done:false, pending:false},
+  {key:'idem', label:'Second sync tick copies 0 rows — idempotency is structural', done:false, pending:false},
+  {key:'gap',  label:'A submitted appeal stays invisible to staff until the sync tick', done:false, pending:false}
+];
+
+function sub(offsetMs){ return simNow - offsetMs; }
+
+function mkInternet(id, name, subject, message, submittedAt){
+  return {id:id, customerName:name, subject:subject, message:message, submittedAt:submittedAt};
+}
+function fromInternet(a){
+  return {
+    id:a.id, customerName:a.customerName, subject:a.subject, message:a.message,
+    submittedAt:a.submittedAt,
+    status:'OPEN', officerResponse:null, respondedAt:null,
+    closedAt:null, closeReason:null, lastUpdated:simNow
+  };
+}
+function internet(id){ return internetDb.find(function(a){return a.id===id;}); }
+function intranet(id){ return intranetDb.find(function(a){return a.id===id;}); }
+
+function seed(){
+  simNow = Date.now();
+  internetDb = [
+    mkInternet(1,'Aisha Rahman','Parking fine PCN-4471 issued in error','I was parked in a permit bay I hold a valid permit for. Photo attached.', sub(2*HOUR)),
+    mkInternet(2,'Tom Whitfield','Bin collection missed three weeks running','Requesting a refund on the garden waste subscription for the missed period.', sub(6*HOUR)),
+    mkInternet(3,'Priya Nair','Council tax single-person discount removed','The discount was removed without notice. I still live alone at this address.', sub(2*DAY)),
+    mkInternet(4,'Daniel Okoye','Bus lane PCN-9902 - signage obscured','The bus lane sign was hidden behind an overgrown tree on the day of the fine.', sub(12*DAY)),
+    mkInternet(5,'Helen Brackley','Blue badge application rejected','I would like to appeal the rejection and submit further medical evidence.', sub(9*DAY)),
+    mkInternet(6,'Marcus Adeyemi','Noise complaint - no follow-up from officer','Reported in March, never heard back. Requesting the case be reopened.', sub(30*DAY))
+  ];
+  intranetDb = [
+    fromInternet(internet(3)),
+    Object.assign(fromInternet(internet(4)), {
+      status:'AWAITING_CUSTOMER',
+      officerResponse:'We reviewed the location. Please send the photo you mention.',
+      respondedAt: sub(8*DAY)
+    }),
+    Object.assign(fromInternet(internet(5)), {
+      status:'AWAITING_CUSTOMER',
+      officerResponse:'Please upload the additional medical evidence via the portal.',
+      respondedAt: sub(6*DAY)
+    }),
+    Object.assign(fromInternet(internet(6)), {
+      status:'CLOSED',
+      officerResponse:'Case reopened and passed to the environmental health team.',
+      respondedAt: sub(25*DAY),
+      closedAt: sub(18*DAY),
+      closeReason:'resolved by officer'
+    })
+  ];
+  originalClosedReason6 = intranet(6).closeReason;
+  nextId = 7;
+  selectedId = null;
+  responseText = '';
+  counts = {syncs:0, autoTicks:0};
+  proofs.forEach(function(p){ p.done=false; p.pending=false; });
+  clearConsole();
+  log('info','Seeded 6 appeals into internet_db');
+  log('info','Seeded 4 appeals into intranet_db (appeals 1 and 2 left for the sync job)');
+}
+
+/* ================= jobs (mirror the Java services) ================= */
+
+function syncTick(){
+  log('job','=== SYNC JOB START ===');
+  var copied = 0;
+  internetDb.forEach(function(a){
+    if (intranetDb.some(function(x){return x.id===a.id;})) return;   // existsById guard
+    var copy = fromInternet(a);
+    copy.flash = true;
+    intranetDb.push(copy);
+    copied++;
+    log('sync',"Synced appeal id="+a.id+" customer='"+a.customerName+"' subject='"+a.subject+"' -> status=OPEN");
+  });
+  log('job','=== SYNC JOB DONE: '+copied+' appeal(s) copied to intranet_db ===');
+  counts.syncs++;
+  if (counts.syncs > 1 && copied === 0) latch('idem');
+  var gap = proofs.filter(function(p){return p.key==='gap';})[0];
+  if (gap && gap.pending && copied > 0) { gap.done = true; gap.pending = false; }
+  flashBridge();
+  render();
+}
+
+function autoCloseTick(){
+  var cutoff = simNow - STALE_DAYS*DAY;
+  log('job','=== AUTO-CLOSE JOB START ===');
+  var closed = 0;
+  intranetDb.forEach(function(a){
+    // The dual-condition guard: BOTH clauses must hold.
+    if (a.status === 'AWAITING_CUSTOMER' && a.respondedAt < cutoff) {
+      a.status = 'CLOSED';
+      a.closedAt = simNow;
+      a.closeReason = CLOSE_REASON;
+      a.lastUpdated = simNow;
+      a.flash = true;
+      closed++;
+      log('close',"Auto-closed appeal id="+a.id+" customer='"+a.customerName+"' respondedAt="+fmtISO(a.respondedAt)+" (cutoff="+fmtISO(cutoff)+")");
+    }
+  });
+  log('job','=== AUTO-CLOSE JOB DONE: '+closed+' appeal(s) closed ===');
+  counts.autoTicks++;
+
+  var a4 = intranet(4), a5 = intranet(5), a3 = intranet(3), a6 = intranet(6);
+  if (a4 && a4.status==='CLOSED' && a4.closeReason===CLOSE_REASON) latch('p4');
+  if (a5 && a5.status==='AWAITING_CUSTOMER') latch('p5');
+  if (a3 && a3.status==='OPEN') latch('p3');
+  if (a6 && a6.closeReason===originalClosedReason6) latch('p6');
+  render();
+}
+function latch(key){
+  proofs.forEach(function(p){ if(p.key===key) p.done = true; });
+}
+
+/* ================= REST-equivalent actions ================= */
+
+function postAppeal(name, subject, message){
+  log('http',"Received appeal submission from "+name+": "+subject);
+  var a = mkInternet(nextId++, name, subject, message, simNow);
+  internetDb.push(a);
+  log('http','Appeal ID '+a.id+' saved to internet_db');
+  proofs.forEach(function(p){ if(p.key==='gap') p.pending = true; });
+  log('info','GET /appeals does not show id='+a.id+' yet — it lives only in internet_db until the next sync tick');
+  render();
+  return a;
+}
+
+function respond(id, text){
+  var a = intranet(id);
+  if(!a) return;
+  a.officerResponse = text;
+  a.status = 'AWAITING_CUSTOMER';
+  a.respondedAt = simNow;
+  a.lastUpdated = simNow;
+  a.flash = true;
+  log('http','Officer responded to appeal ID '+id+', status now AWAITING_CUSTOMER');
+  log('info','The 7-day clock for id='+id+' started at '+fmtISO(simNow));
+  render();
+}
+
+function warp(hours){
+  var ms = hours*HOUR;
+  simNow += ms;
+  var label = hours >= 24 && hours % 24 === 0 ? (hours/24)+' day'+(hours===24?'':'s') : hours+' hour'+(hours===1?'':'s');
+  log('warp','⏩ time advanced '+label+' — simulation clock now '+fmtISO(simNow));
+  var cutoff = simNow - STALE_DAYS*DAY;
+  intranetDb.forEach(function(a){
+    if (a.status==='AWAITING_CUSTOMER' && a.respondedAt < cutoff) {
+      log('info','id='+a.id+" ('"+a.customerName+"') is now past the cutoff — the next auto-close tick will close it");
+    }
+  });
+  render();
+}
+
+/* ================= formatting ================= */
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtISO(ms){
+  var d = new Date(ms);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function fmtClock(ms){
+  var d = new Date(ms);
+  var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return days[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function ago(ms){
+  var diff = simNow - ms;
+  if (diff < 0) return 'in the future';
+  var h = diff/HOUR;
+  if (h < 1) return Math.max(1,Math.round(diff/60000))+' min ago';
+  if (h < 24) return (Math.round(h*10)/10)+' h ago';
+  return (Math.round((diff/DAY)*10)/10)+' d ago';
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+var STATUS_LABEL = {OPEN:'Open', AWAITING_CUSTOMER:'Awaiting customer', CLOSED:'Closed'};
+function statusClass(s){ return s==='OPEN'?'status-open':(s==='AWAITING_CUSTOMER'?'status-awaiting':'status-closed'); }
+
+/* ================= logging ================= */
+
+var consoleEl = document.getElementById('console');
+var lineCount = 0;
+function log(kind, msg){
+  var div = document.createElement('div');
+  div.className = 'ln ' + kind;
+  var t = document.createElement('span');
+  t.className = 't';
+  t.textContent = fmtISO(simNow).slice(11) + '  ';
+  div.appendChild(t);
+  div.appendChild(document.createTextNode(msg));
+  consoleEl.appendChild(div);
+  lineCount++;
+  if (lineCount > 220) consoleEl.removeChild(consoleEl.firstChild);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+function clearConsole(){ consoleEl.innerHTML=''; lineCount=0; }
+
+/* ================= rendering ================= */
+
+function render(){
+  document.getElementById('sim-clock').textContent = fmtClock(simNow);
+  document.getElementById('cutoff-badge').textContent = 'auto-close cutoff: respondedAt < ' + fmtISO(simNow - STALE_DAYS*DAY).slice(0,16);
+  renderInternet();
+  renderStaff();
+  renderProofs();
+}
+
+function renderInternet(){
+  var tbody = document.querySelector('#internet-table tbody');
+  tbody.innerHTML = '';
+  internetDb.forEach(function(a){
+    var tr = document.createElement('tr');
+    var synced = intranetDb.some(function(x){return x.id===a.id;});
+    tr.innerHTML =
+      '<td class="idcell">'+a.id+'</td>' +
+      '<td><b>'+esc(a.customerName)+'</b>'+(synced?'':'<span class="pending-chip">awaiting sync</span>')+'</td>' +
+      '<td>'+esc(a.subject)+'</td>' +
+      '<td class="agecell">'+ago(a.submittedAt)+'</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+function renderStaff(){
+  var list = document.getElementById('staff-list');
+  var detail = document.getElementById('staff-detail');
+
+  if (selectedId != null) {
+    var sel = intranet(selectedId);
+    if (!sel) { selectedId = null; }
+  }
+
+  if (selectedId == null) {
+    detail.hidden = true;
+    list.hidden = false;
+    list.innerHTML = '';
+    var sorted = intranetDb.slice().sort(function(a,b){return a.id-b.id;});
+    if (sorted.length === 0) {
+      list.innerHTML = '<p class="empty-queue">No appeals in the staff queue yet. New submissions appear after the sync job runs.</p>';
+      return;
+    }
+    sorted.forEach(function(a){
+      var card = document.createElement('div');
+      card.className = 'appeal-card' + (a.flash ? ' flash' : '');
+      var staleHtml = '';
+      if (a.status === 'AWAITING_CUSTOMER') {
+        var elapsed = (simNow - a.respondedAt)/DAY;
+        var pct = Math.min(100, elapsed/STALE_DAYS*100);
+        var stale = a.respondedAt < simNow - STALE_DAYS*DAY;
+        var note = stale
+          ? '<span class="stale">past cutoff — next auto-close tick closes this</span>'
+          : 'auto-closes in ' + (Math.round((STALE_DAYS-elapsed)*10)/10) + ' d';
+        staleHtml = '<div class="agebar"><i class="'+(stale?'stale':'')+'" style="width:'+pct+'%"></i></div>' +
+                    '<div class="agebar-note">responded '+ago(a.respondedAt)+' · '+note+'</div>';
+      }
+      card.innerHTML =
+        '<span class="status-chip '+statusClass(a.status)+'">'+STATUS_LABEL[a.status]+'</span>' +
+        '<h4>'+esc(a.subject)+'</h4>' +
+        '<div class="meta"><b>'+esc(a.customerName)+'</b> · id '+a.id+'</div>' +
+        '<div class="meta">updated '+ago(a.lastUpdated)+'</div>' +
+        staleHtml;
+      if (a.flash) { trFlash(card); delete a.flash; }
+      card.addEventListener('click', function(){ selectedId = a.id; responseText=''; render(); });
+      list.appendChild(card);
+    });
+  } else {
+    list.hidden = true;
+    detail.hidden = false;
+    var a = intranet(selectedId);
+    var offHtml = a.officerResponse
+      ? '<div class="msg-box"><h5>Officer response</h5><p>'+esc(a.officerResponse)+'</p><p><em>Sent '+fmtISO(a.respondedAt).slice(0,16)+' ('+ago(a.respondedAt)+')</em></p></div>'
+      : '';
+    var closedHtml = a.status === 'CLOSED'
+      ? '<div class="close-box"><b>Closed</b> · '+fmtISO(a.closedAt).slice(0,16)+' ('+ago(a.closedAt)+')<br><em>'+esc(a.closeReason)+'</em></div>'
+      : '';
+    var formHtml = a.status !== 'CLOSED'
+      ? '<div class="response-form"><h5>Respond to customer → sets AWAITING_CUSTOMER and stamps respondedAt</h5>' +
+        '<textarea id="resp-text" rows="4" placeholder="Type your response…">'+esc(responseText)+'</textarea>' +
+        '<button type="button" class="primary" id="btn-respond" disabled>Send response</button></div>'
+      : '';
+    detail.innerHTML =
+      '<div class="detail-head"><h3>'+esc(a.subject)+'</h3><span class="status-chip '+statusClass(a.status)+'">'+STATUS_LABEL[a.status]+'</span></div>' +
+      '<dl class="kv">' +
+      '<dt>Appeal ID</dt><dd>'+a.id+'</dd>' +
+      '<dt>Customer</dt><dd>'+esc(a.customerName)+'</dd>' +
+      '<dt>Submitted</dt><dd>'+fmtISO(a.submittedAt).slice(0,16)+' ('+ago(a.submittedAt)+')</dd>' +
+      '<dt>Status</dt><dd>'+STATUS_LABEL[a.status]+'</dd>' +
+      '</dl>' +
+      '<div class="msg-box"><h5>Customer message</h5><p>'+esc(a.message)+'</p></div>' +
+      offHtml + closedHtml + formHtml +
+      '<button type="button" id="btn-back" style="margin-top:8px">← Back to list</button>';
+
+    var ta = document.getElementById('resp-text');
+    var btn = document.getElementById('btn-respond');
+    if (ta && btn) {
+      ta.addEventListener('input', function(){
+        responseText = ta.value;
+        btn.disabled = !ta.value.trim();
+      });
+      btn.addEventListener('click', function(){
+        respond(a.id, ta.value.trim());
+      });
+    }
+    document.getElementById('btn-back').addEventListener('click', function(){
+      selectedId = null; render();
+    });
+  }
+}
+
+function trFlash(card){
+  card.style.background = 'var(--teal-dim)';
+  setTimeout(function(){ card.style.background=''; }, 900);
+}
+
+function renderProofs(){
+  var box = document.getElementById('proofs');
+  box.innerHTML = '';
+  proofs.forEach(function(p){
+    var div = document.createElement('div');
+    div.className = 'proof' + (p.done ? ' done' : '') + (p.pending && !p.done ? ' pending' : '');
+    div.innerHTML = '<span class="box">✓</span><span>'+esc(p.label)+'</span>';
+    box.appendChild(div);
+  });
+}
+
+function flashBridge(){
+  var b = document.getElementById('bridge');
+  if (!b) return;
+  b.classList.add('flow');
+  setTimeout(function(){ b.classList.remove('flow'); }, 900);
+}
+
+/* ================= auto-run engine ================= */
+
+var SYNC_MS = 10000, AUTO_MS = 14000;
+var nextSyncAt = 0, nextAutoAt = 0;
+var timers = [];
+
+function stopTimers(){
+  timers.forEach(function(t){ clearInterval(t); clearTimeout(t); });
+  timers = [];
+}
+function startTimers(){
+  stopTimers();
+  if (!document.getElementById('autorun').checked) {
+    document.getElementById('next-ticks').textContent = 'jobs paused — run them manually';
+    return;
+  }
+  var now = Date.now();
+  nextSyncAt = now + 2000;
+  nextAutoAt = now + 6000;
+  timers.push(setTimeout(function(){ syncTick(); nextSyncAt = Date.now() + SYNC_MS;
+    timers.push(setInterval(function(){ syncTick(); nextSyncAt = Date.now() + SYNC_MS; }, SYNC_MS));
+  }, 2000));
+  timers.push(setTimeout(function(){ autoCloseTick(); nextAutoAt = Date.now() + AUTO_MS;
+    timers.push(setInterval(function(){ autoCloseTick(); nextAutoAt = Date.now() + AUTO_MS; }, AUTO_MS));
+  }, 6000));
+  timers.push(setInterval(function(){
+    var el = document.getElementById('next-ticks');
+    if (!el) return;
+    var s = Math.max(0, Math.round((nextSyncAt - Date.now())/1000));
+    var a = Math.max(0, Math.round((nextAutoAt - Date.now())/1000));
+    el.textContent = 'sync in ' + s + 's · auto-close in ' + a + 's';
+  }, 500));
+}
+
+/* ================= wiring ================= */
+
+document.querySelectorAll('[data-warp]').forEach(function(b){
+  b.addEventListener('click', function(){ warp(parseInt(b.getAttribute('data-warp'),10)); });
+});
+document.getElementById('btn-sync').addEventListener('click', function(){ syncTick(); });
+document.getElementById('btn-autoclose').addEventListener('click', function(){ autoCloseTick(); });
+document.getElementById('autorun').addEventListener('change', startTimers);
+document.getElementById('btn-reset').addEventListener('click', function(){
+  seed();
+  render();
+  startTimers();
+  log('info','Simulation reset — seed data re-created relative to the real current time');
+});
+
+document.getElementById('appeal-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = document.getElementById('f-name').value.trim();
+  var subject = document.getElementById('f-subject').value.trim();
+  var message = document.getElementById('f-message').value.trim();
+  if (!name || !subject || !message) return;
+  postAppeal(name, subject, message);
+  var tbody = document.querySelector('#internet-table tbody');
+  var last = tbody.lastElementChild;
+  if (last) last.classList.add('new-row');
+  e.target.reset();
+});
+
+seed();
+render();
+startTimers();
+
+})();
+</script>
+</body>
+</html>

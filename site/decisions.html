@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decisions & Evidence — Council Appeal Auto-Close</title>
+<meta name="description" content="The eight load-bearing decisions behind the council appeal system, the pitfalls that cost time, and the run-log evidence that the jobs discriminate correctly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-mono:'Fira Code','SF Mono',Consolas,monospace;
+  --bg:#f6f3ec;
+  --surface:#fffdf7;
+  --surface-2:#f1ecdf;
+  --border:#ddd5c2;
+  --text:#24313e;
+  --text-dim:#66727e;
+  --blue:#2b5d8a;
+  --blue-dim:rgba(43,93,138,.09);
+  --gold:#a97d22;
+  --gold-dim:rgba(169,125,34,.10);
+  --teal:#3e8577;
+  --teal-dim:rgba(62,133,119,.10);
+  --brick:#b14e3a;
+  --brick-dim:rgba(177,78,58,.10);
+  --console-bg:#10151c;
+  --console-text:#c8d3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#171d26;
+    --surface:#1e2833;
+    --surface-2:#242f3d;
+    --border:rgba(255,255,255,.10);
+    --text:#e6e3d8;
+    --text-dim:#93a1b0;
+    --blue:#6fa8d8;
+    --blue-dim:rgba(111,168,216,.12);
+    --gold:#d9b256;
+    --gold-dim:rgba(217,178,86,.12);
+    --teal:#63b3a2;
+    --teal-dim:rgba(99,179,162,.12);
+    --brick:#e07a5f;
+    --brick-dim:rgba(224,122,95,.12);
+    --console-bg:#0c1017;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100dvh;padding-bottom:64px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;overflow-wrap:break-word}
+
+header{position:sticky;top:0;z-index:50;background:var(--surface);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.2px;white-space:nowrap}
+.brand small{display:block;font-family:var(--font-mono);font-weight:400;font-size:10px;color:var(--text-dim)}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{font-size:13px;font-weight:600;color:var(--text-dim);padding:6px 12px;border-radius:8px}
+nav a:hover{background:var(--surface-2);text-decoration:none;color:var(--text)}
+nav a.active{color:var(--blue);background:var(--blue-dim)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.hero{padding:40px 0 6px}
+.hero h1{font-size:34px;letter-spacing:-.8px;margin-bottom:10px;text-wrap:balance}
+.hero p{max-width:760px;font-size:15px;line-height:1.7;color:var(--text-dim)}
+
+section{margin-top:44px}
+section > h2{font-size:19px;letter-spacing:-.3px;margin-bottom:4px}
+section > .lede{font-size:13.5px;color:var(--text-dim);line-height:1.7;max-width:760px;margin-bottom:14px}
+section > .lede b{color:var(--text)}
+
+/* ---------- decision cards ---------- */
+.decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.decision{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;min-width:0;display:flex;flex-direction:column;gap:10px;
+  border-top:3px solid var(--accent,var(--blue));
+}
+.d-num{font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--accent,var(--blue));letter-spacing:1.5px}
+.decision h3{font-size:14.5px;font-weight:700;letter-spacing:-.1px;line-height:1.35}
+.decision p{font-size:12.5px;line-height:1.65;color:var(--text-dim)}
+.decision p b{color:var(--text);font-weight:600}
+.d-why{border-left:2px solid var(--border);padding-left:10px}
+
+/* ---------- pitfalls table ---------- */
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:12.5px}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-dim);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6;min-width:12em}
+tr:last-child td{border-bottom:none}
+td:first-child{font-family:var(--font-mono);font-size:11.5px;min-width:16em}
+
+/* ---------- evidence ---------- */
+.console{
+  background:var(--console-bg);color:var(--console-text);
+  border-radius:var(--radius);border:1px solid rgba(255,255,255,.08);
+  font-family:var(--font-mono);font-size:11.5px;line-height:1.75;
+  padding:16px 18px;overflow-x:auto;white-space:pre;
+}
+.console .hl{color:#ed8796}
+.console .ok{color:#a6da95}
+.console .dim{color:#5b6b7d}
+
+.evidence-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.ev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;min-width:0}
+.ev-card h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.ev-card p{font-size:12.5px;line-height:1.65;color:var(--text-dim)}
+.ev-card p b{color:var(--text)}
+
+.callout{
+  background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--brick);
+  border-radius:0 10px 10px 0;padding:14px 18px;font-size:13px;line-height:1.65;color:var(--text-dim);margin-top:14px;
+}
+.callout b{color:var(--text)}
+.callout.teal{border-left-color:var(--teal)}
+.callout.blue{border-left-color:var(--blue)}
+
+.next-list{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.next-list li{
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;
+  font-size:13px;line-height:1.6;color:var(--text-dim);display:flex;gap:12px;
+}
+.next-list li::before{content:'→';color:var(--gold);font-weight:700;flex:none}
+.next-list b{color:var(--text)}
+
+footer{margin-top:56px;padding:24px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--text-dim)}
+footer .fira{font-family:var(--font-mono);font-size:11px}
+@media(max-width:768px){.wrap{padding:0 16px}.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">Council Appeal Auto-Close<small>Spring Boot 3 · two H2 databases · cron workflow</small></div>
+    <nav>
+      <a href="index.html">Live demo</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="decisions.html" class="active">Decisions</a>
+      <a href="https://github.com/yusoofsh/council-appeal-autoclose" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>Decisions, pitfalls &amp; evidence</h1>
+    <p>
+      Eight decisions carry the load. Each card states the call, the reasoning, and the consequence.
+      Below them: what actually broke during the build, and the run log that proves the jobs close the
+      right appeals — and, more importantly, refuse to close the wrong ones.
+    </p>
+  </section>
+
+  <!-- ================= decisions ================= -->
+  <section>
+    <h2>The eight load-bearing decisions</h2>
+    <p class="lede">Ordered roughly by how expensive they are to get wrong.</p>
+    <div class="decisions">
+
+      <div class="decision" style="--accent:var(--blue)">
+        <span class="d-num">D1 · DATA</span>
+        <h3>Two real databases, not two tables</h3>
+        <p><b>Call:</b> <code>internet_db</code> and <code>intranet_db</code> are separate H2 instances — distinct JDBC URLs, <code>EntityManagerFactory</code> beans and transaction managers.</p>
+        <p class="d-why"><b>Why:</b> mirrors the real council split between public portal and internal case management. The scheduled job being the only bridge is the point of the exercise.</p>
+        <p><b>Cost of collapse:</b> one database and the sync job becomes theatre.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--teal)">
+        <span class="d-num">D2 · IDEMPOTENCY</span>
+        <h3>Shared primary key as the duplicate guard</h3>
+        <p><b>Call:</b> <code>intranet_appeals.id</code> reuses <code>appeals.id</code> — it is not generated.</p>
+        <p class="d-why"><b>Why:</b> the sync job's <code>existsById</code> check <em>is</em> the dedup. Running twice copies nothing the second time. Structural, not defensive.</p>
+        <p><b>Alternative rejected:</b> fresh surrogate key + dedup table — more moving parts, same guarantee, worse.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--brick)">
+        <span class="d-num">D3 · SAFETY</span>
+        <h3>Dual-condition auto-close guard</h3>
+        <p><b>Call:</b> close only where <code>status = AWAITING_CUSTOMER</code> <b>AND</b> <code>respondedAt &lt; now − 7 days</code>.</p>
+        <p class="d-why"><b>Why:</b> the status filter protects OPEN and already-CLOSED rows; the timestamp filter protects appeals inside the window. Dropping the status clause is the worst possible bug — it silently closes old appeals nobody answered while looking like it works.</p>
+        <p><b>Enforced by:</b> tripwire seeds 3 (OPEN) and 6 (CLOSED) plus a boundary unit test.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--gold)">
+        <span class="d-num">D4 · SCHEDULING</span>
+        <h3>cron over fixedDelay</h3>
+        <p><b>Call:</b> both jobs use <code>@Scheduled(cron = …)</code> reading from config properties.</p>
+        <p class="d-why"><b>Why:</b> <code>fixedDelay</code> measures from the end of the previous run and drifts. Config-driven cron also means demo speed vs production speed is a flag, not a recompile.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--blue)">
+        <span class="d-num">D5 · DEMO SPEED</span>
+        <h3>Auto-close every minute in dev</h3>
+        <p><b>Call:</b> default cron <code>0 * * * * *</code> so a closure is observable within 60 seconds; production value documented as <code>0 0 2 * * *</code>.</p>
+        <p class="d-why"><b>Why:</b> a job you cannot observe is a job you cannot demonstrate. The 7-day staleness rule is untouched — only the tick rate changes.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--teal)">
+        <span class="d-num">D6 · TOOLCHAIN</span>
+        <h3>No Lombok</h3>
+        <p><b>Call:</b> entities use hand-written builders and accessors.</p>
+        <p class="d-why"><b>Why:</b> Lombok's annotation processor fails on newer JDKs with <code>TypeTag :: UNKNOWN</code> — and the error names a javac internal, not Lombok, so it sends you patching the wrong thing. A repo meant to be cloned and run cold should not depend on fragile annotation processing.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--gold)">
+        <span class="d-num">D7 · SCHEMA</span>
+        <h3>DDL set manually on each EMF</h3>
+        <p><b>Call:</b> <code>hibernate.hbm2ddl.auto=create-drop</code> inside each factory's properties map.</p>
+        <p class="d-why"><b>Why:</b> the global <code>spring.jpa.hibernate.ddl-auto</code> only applies to the auto-configured datasource — which the two manual EMF beans replace. The runtime error (<code>Table "APPEALS" not found</code>) was the only teacher; neither docs-reading nor AI predicted it.</p>
+      </div>
+
+      <div class="decision" style="--accent:var(--brick)">
+        <span class="d-num">D8 · SEED DESIGN</span>
+        <h3>The 8-day / 6-day pair as boundary proof</h3>
+        <p><b>Call:</b> seed one AWAITING_CUSTOMER appeal at 8 days (must close) and one at 6 days (must survive), plus an OPEN and a CLOSED row as tripwires.</p>
+        <p class="d-why"><b>Why:</b> a single job run then proves discrimination, not just activity. Flattening the seeds flattens the demo.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= pitfalls ================= -->
+  <section>
+    <h2>What actually broke</h2>
+    <p class="lede">Symptom → cause → fix. All six are in the build history; none are hypothetical.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Table "APPEALS" not found (this database is empty)</td>
+            <td><code>spring.jpa.hibernate.ddl-auto</code> set globally, but custom EMF beans replace the auto-configured datasource it applies to</td>
+            <td>Set <code>hibernate.hbm2ddl.auto</code> in <b>both</b> EMF property maps</td>
+          </tr>
+          <tr>
+            <td>Duplicate appeals on re-run</td>
+            <td>Missing <code>existsById</code> check or a generated intranet id</td>
+            <td><code>intranet_appeals.id</code> is copied, not <code>@GeneratedValue</code></td>
+          </tr>
+          <tr>
+            <td>Auto-close closes OPEN appeals</td>
+            <td>Query missing the status filter — date comparison alone matches old unanswered rows</td>
+            <td><code>findStaleAwaitingCustomerAppeals(status, cutoff)</code> with both conditions in the WHERE clause</td>
+          </tr>
+          <tr>
+            <td>Build fails: TypeTag :: UNKNOWN</td>
+            <td>Lombok's annotation processor vs newer javac internals</td>
+            <td>Remove Lombok; hand-write builders and accessors</td>
+          </tr>
+          <tr>
+            <td>@Transactional silently no-ops / wrong TxM</td>
+            <td>Two transaction managers in context, no qualifier</td>
+            <td><code>@Transactional("intranetTransactionManager")</code> on staff-state writes</td>
+          </tr>
+          <tr>
+            <td>React can't reach the API</td>
+            <td>CORS or missing proxy</td>
+            <td>Vite <code>proxy: { '/appeals': { target: 'http://localhost:8081' } }</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= evidence ================= -->
+  <section>
+    <h2>Evidence — a live run, annotated</h2>
+    <p class="lede">
+      The failure mode that matters is not "does it close things" but "does it close things it shouldn't."
+      Three guards tested separately, then one narrated run:
+    </p>
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <h3>1 · Boundary — unit test</h3>
+        <p><code>AppealAutoCloseServiceTest</code> hands the service appeals with known <code>respondedAt</code> values either
+        side of the cutoff and asserts <b>which ids</b> were closed — not just how many. 6 days + 8 days must produce exactly one closure.</p>
+      </div>
+      <div class="ev-card">
+        <h3>2 · Status filter — the real guard</h3>
+        <p>Seed 3 (OPEN, 2d) and seed 6 (CLOSED, 30d) exist specifically as <b>tripwires</b>: if the status clause is
+        ever dropped, they are the rows that die first.</p>
+      </div>
+      <div class="ev-card">
+        <h3>3 · Idempotency — run it twice</h3>
+        <p><code>AppealSyncServiceTest</code> stubs <code>existsById</code> true; the live log shows
+        <code>SYNC JOB DONE: 0 appeal(s) copied</code> on later ticks.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <div class="console"><span class="dim">14:47:04</span>  Seeded 4 appeals into intranet_db (appeals 1 and 2 left for the sync job)
+<span class="dim">14:48:00</span>  === AUTO-CLOSE JOB START ===
+<span class="dim">14:48:00</span>  <span class="hl">Auto-closed appeal id=4 customer='Daniel Okoye'</span>
+           respondedAt=2026-07-28T14:47:04 (cutoff=2026-07-29T14:48:00)
+<span class="dim">14:48:00</span>  === AUTO-CLOSE JOB DONE: <span class="hl">1 appeal(s) closed</span> ===
+<span class="dim">14:50:00</span>  === SYNC JOB START ===
+<span class="dim">14:50:00</span>  Synced appeal id=1 customer='Aisha Rahman' -> status=OPEN
+<span class="dim">14:50:00</span>  Synced appeal id=2 customer='Tom Whitfield' -> status=OPEN
+<span class="dim">14:50:00</span>  Synced appeal id=7 customer='Verification Test' -> status=OPEN
+<span class="dim">14:50:00</span>  === SYNC JOB DONE: <span class="ok">3 appeal(s) copied to intranet_db</span> ===</div>
+    </div>
+
+    <div class="evidence-grid">
+      <div class="ev-card">
+        <h3>Final state (GET /appeals, 7 rows)</h3>
+        <p><b>id=4</b> CLOSED auto · <b>id=5</b> untouched at 6 days · <b>id=3</b> OPEN untouched · <b>id=6</b> CLOSED with
+        the original reason "resolved by officer" intact — never re-stamped.</p>
+      </div>
+      <div class="ev-card">
+        <h3>Appeal 7 is the end-to-end proof</h3>
+        <p><code>POST /appeals</code> returned it with an id, <code>GET /appeals</code> did <b>not</b> show it,
+        and it appeared only after the sync tick. The delay is the design.</p>
+      </div>
+      <div class="ev-card">
+        <h3>Commands that say it works</h3>
+        <p><code>mvn clean test</code> → 4 run, 0 failures. <code>npm run build</code> → built in 445 ms, no errors.
+        Every claim here has a command and its output behind it.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Honest gaps.</b> No integration test spins up both H2 instances and asserts across them — the evidence above
+      is a manual run. No browser test of the React page — it builds clean, but it has not been clicked through.
+      Both are stated rather than smoothed over.
+    </div>
+  </section>
+
+  <!-- ================= next ================= -->
+  <section>
+    <h2>Obvious next increments</h2>
+    <ul class="next-list">
+      <li><span><b>Customer-reply endpoint</b> — moves AWAITING_CUSTOMER back to OPEN and stops the clock. The brief's
+      auto-close story implies it; this build states the gap plainly instead of pretending otherwise.</span></li>
+      <li><span><b>Edit propagation</b> — sync currently copies new appeals only; a customer edit leaves the staff copy
+      stale. Needs a versioning or timestamp-compare strategy.</span></li>
+      <li><span><b>Integration test across both datasources</b> — the seam most likely to regress, currently verified
+      by hand.</span></li>
+      <li><span><b>Swap H2 for Postgres</b> — the two-DataSource wiring is already the shape production needs; only the
+      JDBC URLs change.</span></li>
+    </ul>
+    <div class="callout blue">
+      <b>Method note.</b> AI output was treated as a draft requiring a green build before any claim of completion —
+      "confident wrong output" (a syntactically broken component that read fluently) was caught by the build, not by
+      review. The build is the reviewer.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div>Distilled from <b>NOTES.md</b> and <b>CLAUDE.md</b> of council-appeal-autoclose</div>
+  <div class="fira" style="margin-top:6px">github.com/yusoofsh/council-appeal-autoclose</div>
+</footer>
+
+</body>
+</html>

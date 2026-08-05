@@ -1,0 +1,17 @@
+# Uncloud stack for yusoofs-lighthouse (yusoofsh.cloud)
+# Deploy: uc deploy -f deploy/compose.yaml
+# Requires the image to exist in GHCR (see .github/workflows/docker.yml
+# or build & push manually per DEPLOY.md).
+services:
+  council:
+    image: ghcr.io/yusoofsh/council-appeal-autoclose:latest
+    restart: unless-stopped
+    environment:
+      # Spec defaults. Demo-friendly as shipped; production auto-close would be:
+      #   APP_AUTOCLOSE_CRON: "0 0 2 * * *"
+      APP_SYNC_CRON: "0 */5 * * * *"
+      APP_AUTOCLOSE_CRON: "0 * * * * *"
+    x-caddy: |
+      council.yusoofsh.cloud {
+        reverse_proxy {{upstreams 8080}}
+      }
