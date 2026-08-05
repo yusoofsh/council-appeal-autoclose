@@ -4,17 +4,15 @@ Deployment was built but **intentionally not executed**. Each block is self-cont
 
 ---
 
-## 1. GitHub (push + Pages + CI)
+## 1. GitHub (push + CI)
 
 Done in-session: workflows, Dockerfile, compose, and the `site/` bundle are committed and pushed.
-Pages source is set to "GitHub Actions" so `.github/workflows/pages.yml` publishes `site/`.
 
 - **CI**: `.github/workflows/ci.yml` — backend `mvn clean verify` (Java 21) + frontend `npm ci && npm run build` (Node 20).
-- **Pages**: `.github/workflows/pages.yml` — publishes `site/` (live demo + architecture + decisions).
-  - URL: `https://yusoofsh.github.io/council-appeal-autoclose/`
-  - Re-enable/manage: repo Settings → Pages → Source: *GitHub Actions*.
 - **Docker**: `.github/workflows/docker.yml` — builds the all-in-one image and pushes to
   `ghcr.io/yusoofsh/council-appeal-autoclose:latest` on changes to the app or Dockerfile.
+- **Demo hosting**: the `site/` pages are hosted via leenk (see §2). The GitHub Pages
+  workflow was removed; the previously-deployed Pages site remains frozen at its last publish.
 
 ---
 
