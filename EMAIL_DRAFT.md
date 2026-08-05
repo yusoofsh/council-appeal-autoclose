@@ -1,7 +1,7 @@
 # Council Appeal Auto-Close — Build Completion Email
 
-**To:** [Recipient from reni's last email]  
-**Subject:** Re: Council Appeal Auto-Close — Deliverables Complete
+**To:** Reni Fedriyanti <reni@mggsoftware.com>  
+**Subject:** Re: Full Stack Assessment - Multi Guna Gemilang
 
 ---
 
@@ -12,7 +12,7 @@ All deliverables for the Council Appeal Auto-Close system are complete and pushe
 ## Repository & Live Demo
 
 - **GitHub:** https://github.com/yusoofsh/council-appeal-autoclose
-- **Visual explainer:** https://yusoofsh.id/urZH (interactive Mermaid diagram)
+- **Visual explainer:** https://yusoofsh.id/VN23 (interactive Mermaid diagram)
 
 ## Artifacts Delivered
 
