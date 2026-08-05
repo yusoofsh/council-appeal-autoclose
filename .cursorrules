@@ -1,0 +1,69 @@
+# Cursor rules — Council Appeal Auto-Close
+#
+# Same rules as CLAUDE.md, in Cursor's format. Keep the two in sync.
+
+## Stack
+Spring Boot 3.2.1, Java 21, Maven. React 18 + Vite. Two separate H2 in-memory databases.
+
+## Non-negotiables
+
+- TWO databases, not two tables. `internet_db` (public submissions) and `intranet_db`
+  (staff workflow) get distinct JDBC URLs, DataSource beans, EntityManagerFactory beans,
+  and transaction managers. `@Primary` goes on the internet config.
+
+- Entities live in packages split by database:
+  `com.council.appeal.internet.entity` and `com.council.appeal.intranet.entity`.
+  A shared entity package makes Hibernate scan both entities into both persistence units.
+
+- `intranet_appeals.id` IS `appeals.id`. Do not add `@GeneratedValue` on the intranet side
+  and do not introduce a separate foreign-key column. This is what makes the sync job's
+  `existsById` check a sufficient idempotency guard.
+
+- The auto-close query needs BOTH conditions:
+  `status = AWAITING_CUSTOMER AND respondedAt < cutoff`.
+  Dropping the status clause silently closes old OPEN appeals nobody has answered. That is
+  the worst bug available here because it looks like correct behaviour.
+
+- Scheduled jobs use `cron`, never `fixedDelay`. `fixedDelay` measures from the end of the
+  previous run and drifts off schedule.
+
+- No Lombok. It fails on JDK 26 with `TypeTag :: UNKNOWN`. Hand-write builders and accessors.
+  Do not re-add it to make the entities shorter.
+
+- Set `hibernate.hbm2ddl.auto` in EACH EntityManagerFactory's properties map. The global
+  `spring.jpa.hibernate.ddl-auto` property is inert once you define custom
+  `LocalContainerEntityManagerFactoryBean`s — you get
+  `Table "APPEALS" not found (this database is empty)` at seed time.
+
+- Service methods that write staff state need `@Transactional("intranetTransactionManager")`.
+  With two transaction managers present, an unqualified `@Transactional` is ambiguous.
+
+- Status is an enum. Never a bare string.
+
+## Seed data must keep its shape
+
+Six appeals, deliberately mixed:
+- 2 in `internet_db` only, so the sync job has visible work
+- 1 `OPEN`, must survive auto-close
+- 1 `AWAITING_CUSTOMER` responded 8 days ago, MUST close on first run
+- 1 `AWAITING_CUSTOMER` responded 6 days ago, MUST NOT close
+- 1 already `CLOSED`, must not be re-stamped
+
+The 8-day/6-day pair is the demo's proof that the job discriminates. Do not flatten it.
+
+## Endpoint semantics are intentional
+
+- `POST /appeals` writes to `internet_db` only
+- `GET /appeals` reads from `intranet_db` only
+- An appeal not appearing in `GET` immediately after `POST` is CORRECT, not a bug
+
+## Before claiming anything works
+
+Run it. Every completion claim needs a command and its output:
+
+```bash
+cd appeal-backend && mvn clean test          # expect: Tests run: 4, Failures: 0
+cd appeal-frontend && npm install && npm run build   # expect: built in ~500ms
+```
+
+Generated JSX especially — read it or build it before describing the UI as working.
