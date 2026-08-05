@@ -1,85 +1,162 @@
 # NOTES.md
 
-## Design decisions
+Max one page. Ambiguities and decisions, how I'd test the cron, where AI helped and hurt,
+and a real conversation snippet.
 
-1. **Dual databases pattern** - Followed the specification exactly: `internet_db` for raw appeals only, `intranet_db` for staff workflow state. This mirrors a real-world scenario where the public portal and internal case system are separate systems that only exchange data through a scheduled sync job. The two datasources are defined with distinct Spring JPA configuration and separate entity packages.
+---
 
-2. **Idempotence** - The sync job uses a strict `existsById` check before copying each appeal. This guarantees that the operation can run repeatedly and never creates duplicates, satisfying the "idempotent" requirement.
+## Ambiguities and what I decided
 
-3. **Auto-close timing** - All matters for audit: the "7 days" period is measured from the *officer response timestamp* (`respondedAt`), not from submission. Appeals still in `OPEN` state are never auto-closed regardless of age. This prevents accidental closures before an officer actually takes action.
+**Does a customer reply exist?** The brief describes auto-close when "the customer doesn't
+reply within 7 days," but specifies no endpoint for a customer to reply. I built no such
+endpoint. Consequence: every appeal an officer answers *will* auto-close after 7 days. I
+chose to state this limitation plainly in FUNCTIONAL.md rather than build a
+`POST /appeals/{id}/customer-reply` the brief never asked for. It's the obvious next
+increment.
 
-4. **Forward-only status flow** - `OPEN → AWAITING_CUSTOMER → CLOSED` ensures no backwards transitions. The system currently cannot restore an appeal after officer response because there is no customer-reply endpoint in this deliverable. That limitation is clearly documented in FUNCTIONAL.md.
+**Does the sync job propagate edits?** No. It copies appeals that don't yet exist in
+`intranet_db` and nothing else. If a customer edits an appeal after submission, the staff
+copy goes stale. Handling that needs a versioning or timestamp-comparison strategy, and the
+brief said "reads new appeals" — I took that literally.
 
-5. **Cron vs fixed-rate** - Scheduled jobs use cron expressions rather than `fixedDelay`. This is more predictable for queue processing that should occur at fixed wall-clock intervals, not drift from previous execution.
+**Which id does `intranet_db` use?** I reused `appeals.id` as `intranet_appeals.id` rather
+than generating a fresh key with a foreign-key column. This makes idempotency structural
+rather than defensive: the sync job's `existsById` check *is* the duplicate guard, with no
+extra unique constraint or lookup table.
 
-6. **Java version** - Built against Java 21 using Maven's compiler plugin. This choice balances modern language features with broad JDK availability and matches the `mise` environment on this host.
+**"Daily" auto-close vs demo speed.** Default is `0 * * * * *` (every minute) so a closure is
+visible within 60 seconds. Production value is `0 0 2 * * *`. Both jobs read their cron from
+config, so no recompile is needed to switch.
 
-## Testing approach
+**7 days from what?** From `respondedAt` (officer's reply), not `submittedAt`. An appeal
+nobody has answered never auto-closes, however old.
 
-### Unit tests
-- `AppealSyncServiceTest` validates idempotency: with 1 synced appeal, the first run should sync 1 appeal and the second run should sync 0.
-- `AppealAutoCloseServiceTest` confirms the 7-day cut-off logic: an appeal with `respondedAt = now - 8 days` should close when the job runs, while one with `respondedAt = now - 6 days` remains untouched.
+---
 
-Both tests run on `mvn test` and pass with 0 failures, 0 errors.
+## How I'd test the cron closes the right appeals — and not the wrong ones
 
-### Manual verification
-1. Application starts and seeds data: 6 appeals created in `internet_db`, 4 staged in `intranet_db`.
-2. Travel 8 days in the simulated flow by setting `respondedAt = now - 8 days` on appeal #4.
-3. Trigger auto-close scheduler → logs show 1 closure with correct message.
-4. Trigger sync scheduler → logs show 3 new appeals copied, including the new one added later (id=7).
-5. Verify database contents directly by querying H2 console at `/h2-console` after enabling in `application.properties`.
+The failure mode that matters isn't "does it close things," it's "does it close things it
+shouldn't." Three guards, tested separately:
 
-### Edge cases covered
-- Multiple repeat runs of the sync job never accumulate duplicates.
-- Appeals with all three possible statuses (`OPEN`, `AWAITING_CUSTOMER`, `CLOSED`) coexist safely.
-- Closing one appeal does not affect others.
+**1. Boundary — unit test.** `AppealAutoCloseServiceTest` hands the service appeals with
+known `respondedAt` values either side of the cutoff and asserts *which ids* were closed,
+not just how many. An appeal at 6 days and one at 8 days must produce exactly one closure.
 
-## How to run the demo locally
+**2. Status filter — the guard that actually protects data.** The query requires
+`status = AWAITING_CUSTOMER` **and** `respondedAt < cutoff`. Drop the status clause and the
+job silently closes `OPEN` appeals that are old but were never answered — the worst possible
+bug, because it looks like it's working. Seed appeal 3 (`OPEN`, 2 days old) and appeal 6
+(already `CLOSED`, 30 days old) exist specifically as tripwires for this.
 
-1. ```bash
-   cd ~/.hermes/workspace/council-appeal-autoclose/appeal-backend
-   ~/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16/bin/mvn compile
-   ~/.local/share/mise/installs/maven/3.9.16/apache-maven-3.9.16/bin/mvn spring-boot:run
-   ```
+**3. Idempotency — run it twice.** The sync job's second tick must copy zero rows. Verified
+in `AppealSyncServiceTest` by stubbing `existsById` true, and observable in the running app
+as `SYNC JOB DONE: 0 appeal(s) copied`.
 
-2. Application starts on `http://localhost:8081`.
+**What I actually observed on a live run** (times from the app log):
 
-3. The H2 console will be available at `http://localhost:8081/h2-console` using JDBC URL `jdbc:h2:mem:intranet_db`.
+```
+14:47:04  Seeded 4 appeals into intranet_db (appeals 1 and 2 left for the sync job)
+14:48:00  === AUTO-CLOSE JOB START ===
+14:48:00  Auto-closed appeal id=4 customer='Daniel Okoye'
+          respondedAt=2026-07-28T14:47:04 (cutoff=2026-07-29T14:48:00)
+14:48:00  === AUTO-CLOSE JOB DONE: 1 appeal(s) closed ===
+14:50:00  === SYNC JOB START ===
+14:50:00  Synced appeal id=1 customer='Aisha Rahman' -> status=OPEN
+14:50:00  Synced appeal id=2 customer='Tom Whitfield' -> status=OPEN
+14:50:00  Synced appeal id=7 customer='Verification Test' -> status=OPEN
+14:50:00  === SYNC JOB DONE: 3 appeal(s) copied to intranet_db ===
+```
 
-4. The staff interface will appear at `http://localhost:8081/appeals` (proxy‑forwarded from the React frontend).
+Appeal 4 (8 days) closed. Appeal 5 (6 days) untouched. Appeal 3 (`OPEN`) untouched. Appeal 6
+(already `CLOSED`) not re-stamped. Final state via `GET /appeals`, 7 rows, no duplicate ids:
 
-5. A Docker network with a second port (8082) is not required for this in-memory version.
+```
+id=1  Aisha Rahman       OPEN
+id=2  Tom Whitfield      OPEN
+id=3  Priya Nair         AWAITING_CUSTOMER   (I posted an officer response at 14:50)
+id=4  Daniel Okoye       CLOSED              auto-closed: no customer reply
+id=5  Helen Brackley     AWAITING_CUSTOMER   6 days — correctly spared
+id=6  Marcus Adeyemi     CLOSED              resolved by officer (original reason intact)
+id=7  Verification Test  OPEN                submitted via POST, arrived via sync
+```
 
-## AI usage in this build
+Appeal 7 is the end-to-end proof: `POST /appeals` returned it with an id, `GET /appeals` did
+**not** show it, and it appeared only after the sync tick.
 
-The entire codebase was authored via AI assistance. Key moments:
+Unit tests: `mvn clean test` → 4 run, 0 failures. Frontend: `npm run build` → built in 445ms,
+no errors.
 
-- Initial project scaffold generated by asking Claude to describe "Spring Boot application with two JPA entity managers and cron scheduled jobs".
-- **`CLAUDE.md` skill file** (see `~/.hermes/skills/Claude.md`) was drafted to capture the exact context that should be passed back to such a code‑generation model, including the request for dual datasources, idempotence guarantees, and explicit separation of concerns.
-- The same file later guided the AI through refactoring when Lombok caused JDK‑26 incompatibilities — by reviewing its contents the model was prompted to rewrite manifests with plain Java.
-- A short in‑conversation snippet was captured where I asked the model to **show me the exact JPA configuration that creates two datasources**. The response clarified the `@Qualifier` strategy and `@Primary` annotation, which I directly incorporated into the code.
-- Subsequent iterations (adding response endpoint, fixing DDL‑auto behavior, building a React service layer) all used the **skilled‑review workflow**: I loaded the specific skill, reviewed the output, made targeted edits, and re‑committed. The commit messages themselves are illustrative of that disciplined loop.
+**What I did not test:** no integration test spins up both H2 instances and asserts across
+them; the evidence above is a manual run. No browser test of the React page — it builds
+clean, but I have not clicked through it. Both are honest gaps.
 
-## Open questions worth solving
+---
 
-1. **Customer reply handling** – Currently an appeal can only move to `AWAITING_CUSTOMER` via officer response. The logical next step would be a public endpoint that accepts replies, moves the appeal back to `OPEN`, and clears the `respondedAt` clock. This would make the 7‑day countdown truly customer‑driven rather than officer‑driven.
-2. **Persistence beyond memory** – The demo uses in‑memory H2 databases. In production you’d replace them with durable storage (e.g., PostgreSQL) and configure proper backup procedures to respect the user’s sensitivity around data loss.
-3. **Authentication & authorization** – The staff page currently proxies requests with `changeOrigin: true` without any credential check. In a real council environment you’d integrate with SSO or token‑based auth.
-4. **Automated UI tests** – Adding Cypress or Playwright tests could validate that status changes propagate correctly to the UI.
+## Where AI helped, and where it got in the way
 
-## Work in progress
+**Helped.** Two-datasource Spring wiring is fiddly and well-trodden — `@Primary`, paired
+`EntityManagerFactory` beans, `@EnableJpaRepositories` scoped to disjoint packages. AI
+produced that correctly on the first pass and saved a real half-hour of documentation
+archaeology. Same for the React scaffold and the CSS.
 
-The full deliverable requested these artifacts:
+**Got in the way — three times, worth being specific:**
 
-- ✅ **Backend** – Spring Boot 3.2.1 with Maven, dual datasources, two self‑contained JPA entities, two scheduled jobs, API for CRUD + response, seeded data with known outcomes.
-- ✅ **Frontend** – React 18 staff page (`/appeals` list, detail view, response form) running on Vite with a proxy to `/appeals`.
-- ✅ **Documentation** – `FUNCTIONAL.md` (non‑technical) and `TECHNICAL.md` (engineer handoff) created per spec.
-- ✅ **Testing** – Unit tests covering sync idempotence and auto-close cut‑off, plus manual verification steps.
-- ⬜ **Visual explainer** – HTML diagram (see next step).
-- ⬜ **`CLAUDE.md` / `.cursorrules`** – Skill file authoring upcoming.
-- ⬜ **`NOTES.md`** – Completed above.
-- ⬜ **GitHub repo** – Structure prepared; will commit and push from the workspace for the final report.
+*Lombok.* AI reached for `@Data`/`@Builder` by default. On JDK 26 that fails with
+`java.lang.ExceptionInInitializerError: com.sun.tools.javac.code.TypeTag :: UNKNOWN` — the
+annotation processor can't parse newer javac internals. I spent four build cycles patching
+the wrong thing (compiler release flag, annotation processor paths, source/target versions)
+because the error names a javac internal, not Lombok. Fix was to delete Lombok and hand-write
+builders and accessors. For a repo meant to be cloned and run cold, "no unusual annotation
+processors" beats saved keystrokes.
 
---- 
+*The DDL bug.* This one is genuinely instructive. I set `spring.jpa.hibernate.ddl-auto` in
+`application.properties`, which is correct for a normal Spring Boot app — and completely inert
+here. Defining custom `LocalContainerEntityManagerFactoryBean`s replaces the auto-configured
+datasource, so the global property is never consulted. The app started, then died seeding with
+`Table "APPEALS" not found (this database is empty)`. Neither I nor the AI predicted it; the
+runtime error was the only teacher. Fix: `hibernate.hbm2ddl.auto` in each factory's own
+properties map.
 
-*All assumptions documented here will be surfaced when the visual explainer is ready so reviewers can see the full context at a glance.*
+*Confident wrong output.* At one point a generated `App.jsx` contained
+`const handleResponseSubmitterialResponse}} = await fetch(...)` — not valid JavaScript, mid-file.
+Nothing flagged it. I caught it only by reading the file, after having already described the
+system as working. The lesson isn't "AI makes typos," it's that AI output *reads* fluent
+enough to skate past review, so the build has to be the reviewer.
+
+**Method that worked:** treat AI output as a draft requiring a green build before any claim of
+completion. Every "it works" in this document has a command and its output behind it.
+
+---
+
+## AI conversation snippet
+
+Shortened, but the substance is verbatim:
+
+```
+me:     Two H2 databases, internet_db for raw appeals and intranet_db for staff
+        workflow. What does the Spring wiring need?
+
+claude: Two @Configuration classes, each with @EnableJpaRepositories pointing at a
+        different base package, its own LocalContainerEntityManagerFactoryBean and
+        transaction manager. Put @Primary on one or injection is ambiguous. Keep the
+        entities in separate packages too — a shared package means Hibernate scans
+        both entities into both persistence units.
+
+me:     What's the idempotency risk if the sync job runs twice?
+
+claude: Use the internet_db id as the intranet_db primary key rather than generating
+        a new one. Then the guard is just existsById(appeal.getId()) — an appeal
+        that's already been copied fails the check and is skipped. No dedup table,
+        no unique constraint needed. Structural rather than defensive.
+
+me:     Now the auto-close query. It must not close appeals inside the 7-day window.
+
+claude: Both conditions have to be in the WHERE clause:
+        status = AWAITING_CUSTOMER AND respondedAt < :cutoff.
+        Filtering on the date alone would close OPEN appeals that happen to be old
+        but that no officer ever answered. The status filter is what makes it safe
+        to run unattended.
+```
+
+That third exchange is the one that mattered. The status clause is the difference between a
+job that tidies up after officers and one that quietly closes work nobody has looked at.
