@@ -1,5 +1,7 @@
 # NOTES.md
 
+<img width="3704" height="2000" alt="image" src="https://github.com/user-attachments/assets/729c9c88-eca2-43da-a843-758acbf52045" />
+
 Max one page. Ambiguities and decisions, how I'd test the cron, where AI helped and hurt,
 and a real conversation snippet.
 
