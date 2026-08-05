@@ -4,235 +4,66 @@
 <meta charset="UTF-8">
 <title>Council Appeal Auto-Close — System Diagram</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script type="module">
+  // Build the Mermaid graph and render once the library loads below.
+  window.__FLOW = `
+stateDiagram-v2
+    [*] --> OPEN: sync job copies\\nfrom internet_db
+    OPEN --> AWAITING_CUSTOMER: POST /appeals/{id}/respond\\n— sets respondedAt
+    AWAITING_CUSTOMER --> CLOSED: auto-close:\\nrespondedAt > 7 days old
+    AWAITING_CUSTOMER --> AWAITING_CUSTOMER: < 7 days: untouched
+    OPEN --> OPEN: auto-close ignores\\nstatus filter
+    CLOSED --> CLOSED: second run does\\nnot re-stamp
+  `;
+</script>
+<!-- Mermaid: loaded from CDN so the page is self-contained and always current -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" defer></script>
+<script>
+window.addEventListener('load', () => {
+  mermaid.initialize({ startOnLoad: true, theme: 'dark', themeVariables: { fontFamily: 'ui-monaco,monospace', fontSize: '15px', nodeBorder: '#58a6ff', nodeBg: '#161b22', clusterBg: '#1c2330', titleColor: '#c9d1d9', edgeLabelBackground: '#0d1117' } });
+});
+</script>
 <style>
-:root{
-  --bg:#0d1117;
-  --surface:#161b22;
-  --surface-2:#1c2330;
-  --border:#30363d;
-  --text:#c9d1d9;
-  --text-dim:#8b949e;
-  --accent:#58a6ff;
-  --accent-2:#7ee787;
-  --warning:#ffd77a;
-  --danger:#ff6b6b;
-  --card:#22272e;
-}
+:root{--bg:#0d1117;--surface:#161b22;--surface-2:#1c2330;--border:#30363d;--text:#c9d1d9;--text-dim:#8b949e;--accent:#58a6ff;--card:#22272e}
 *{box-sizing:border-box}
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-body{
-  margin:0;
-  background:radial-gradient(1600px 900px at 50% -200px,oklachrome(#0d1117 80%),transparent 70%);
-  background:linear-gradient(135deg,#0d1117 0%,#161b22 100%);
-  color:var(--text);
-  min-height:100dvh;
-  overflow-x:hidden;
-}
-.container{
-  max-width:1100px;
-  margin:0 auto;
-  padding:40px 24px 60px;
-}
-h1{
-  font-size:2rem;
-  font-weight:700;
-  margin:0 0 4px;
-  color:#fff;
-  letter-spacing:-0.5px;
-}
-.subtitle{
-  color:var(--text-dim);
-  margin:0 0 32px;
-  font-size:0.95rem;
-  max-width:720px;
-}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(135deg,#0d1117 0%,#161b22 100%);color:var(--text);min-height:100dvh;overflow-x:hidden}
+.container{max-width:1100px;margin:0 auto;padding:40px 24px 60px}
+h1{font-size:2rem;font-weight:700;margin:0 0 4px;color:#fff;letter-spacing:-.5px}
+.subtitle{color:var(--text-dim);margin:0 0 32px;font-size:.95rem;max-width:720px}
 header{margin-bottom:40px}
-.section-title{
-  font-size:1.15rem;
-  font-weight:600;
-  color:var(--accent);
-  margin:32px 0 16px;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.section-title:first-child{margin-top:0}
-.wrap{
-  display:grid;
-  grid-template-columns:1fr 320px;
-  gap:28px;
-  align-items:start;
-}
+.section-title{font-size:1.15rem;font-weight:600;color:var(--accent);margin:32px 0 16px;display:flex;align-items:center;gap:8px}
+.wrap{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:start}
 @media(max-width:780px){.wrap{grid-template-columns:1fr}}
-
-/* Diagram */
-.diagram{
-  width:100%;
-  height:560px;
-  background:var(--surface-2);
-  border:1px solid var(--border);
-  border-radius:12px;
-  position:relative;
-  overflow:hidden;
-  box-shadow:0 10px 40px rgba(0,0,0,0.4);
-}
-.diagram iframe{
-  width:100%;
-  height:100%;
-  border:0;
-  display:block;
-}
-
-/* Cards */
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:12px;
-  margin-bottom:8px;
-}
-.card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:14px 16px;
-  transition:transform .1s,box-shadow .1s,border-color .15s;
-}
+.diagram{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:hidden}
+.diagram pre{background:#0d1117;color:#a5d48f;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.8rem;white-space:pre-wrap;margin:0;padding:16px;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;transition:transform .1s,box-shadow .1s,border-color .15s}
 .card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3);border-color:#484f58}
-.card .label{
-  font-size:.72rem;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-  color:var(--text-dim);
-  margin-bottom:6px;
-}
-.card .value{
-  font-size:1.05rem;
-  font-weight:600;
-  color:#fff;
-}
-
-/* Status legend */
-.legend{
-  display:flex;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-top:8px;
-}
-.dot{
-  height:12px;
-  min-width:12px;
-  border-radius:50%;
-  display:inline-block;
-}
-.legend-item{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  font-size:.8rem;
-  color:var(--text-dim);
-}
+.card .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-dim);margin-bottom:6px}
+.card .value{font-size:1.05rem;font-weight:600;color:#fff}
+.legend,.legend-2{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.dot{height:12px;min-width:12px;border-radius:50%;display:inline-block}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text-dim)}
 .dot.open{background:#3276d1}
 .dot.awaiting{background:#e09826}
 .dot.closed{background:#e04321}
 .dot.intranet{background:#34d399}
-
-/* Jobs */
-.job{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-left:3px solid var(--accent);
-  border-radius:8px;
-  padding:14px 18px;
-  margin-bottom:12px;
-}
-.job .job-title{
-  font-weight:600;
-  color:#fff;
-  margin-bottom:4px;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.job .job-cron{
-  font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
-  font-size:.8rem;
-  color:var(--accent);
-  background:rgba(88,166,255,.1);
-  padding:2px 8px;
-  border-radius:4px;
-}
-.job .job-desc{
-  font-size:.82rem;
-  color:var(--text-dim);
-  margin-top:4px;
-}
-
-/* Endpoint table */
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:.85rem;
-  overflow:hidden;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:var(--card);
-}
-th,td{
-  text-align:left;
-  padding:10px 14px;
-  border-bottom:1px solid var(--border);
-}
-th{
-  background:var(--surface-2);
-  color:var(--accent);
-  font-weight:600;
-  text-transform:uppercase;
-  font-size:.75rem;
-  letter-spacing:.5px;
-}
-td code{
-  font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
-  background:rgba(88,166,255,.12);
-  padding:2px 6px;
-  border-radius:3px;
-  color:var(--accent);
-}
+.job{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.job .job-title{font-weight:600;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.job .job-cron{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.8rem;color:var(--accent);background:rgba(88,166,255,.1);padding:2px 8px;border-radius:4px}
+.job .job-desc{font-size:.82rem;color:var(--text-dim);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:.85rem;overflow:hidden;border-radius:8px;border:1px solid var(--border);background:var(--card)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+th{background:var(--surface-2);color:var(--accent);font-weight:600;text-transform:uppercase;font-size:.75rem;letter-spacing:.5px}
+td code{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;background:rgba(88,166,255,.12);padding:2px 6px;border-radius:3px;color:var(--accent)}
 tr:last-child td{border-bottom:none}
-
-/* Mermaid */
-.merm-wrap{
-  background:#0d1117;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:16px;
-  margin-top:8px;
-}
-.merm-wrap code{
-  font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
-  white-space:pre;
-  display:block;
-  color:var(--text-dim);
-  font-size:.8rem;
-  line-height:1.6;
-}
-.merm-wrap code .k{color:#ff7b72}   /* keywords */
-.merm-wrap code .s{color:#a5d48f}   /* strings */
-.merm-wrap code .c{color:#6a9955}   /* comments */
-.merm-wrap code .o{color:#ff7b72}   /* operators */
-
-footer{
-  margin-top:44px;
-  color:var(--text-dim);
-  font-size:.8rem;
-  text-align:center;
-}
+footer{margin-top:44px;color:var(--text-dim);font-size:.8rem;text-align:center}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="container">
-
   <header>
     <h1>Council Appeal Auto-Close — System Architecture</h1>
     <p class="subtitle">Two H2 databases, one sync bridge, one auto-close guard. Customer submissions land in <code>internet_db</code>, staff workflow lives in <code>intranet_db</code>, and stale appeals close themselves without human intervention.</p>
@@ -240,14 +71,20 @@ a:hover{text-decoration:underline}
 
   <div class="wrap">
     <div style="min-width:0">
-
-      <!-- Diagram panel -->
       <div class="section-title">Live Architecture</div>
       <div class="diagram">
-        <iframe src="https://mermaid.ink/img/pako:eNqFUk1v2zAM_SuEzm2B1G7t2FVqJdQt5KSB5swc6o9ZbbRHYPDvSQdJ2CKr8v7P5kUoXZJvll6o7d3bSY9MLEiRddpFlm1BcXGI09LOvbofS4PyO3LNsCta3xui3FxbZldXdm3HCtDr3Jd8IZranN7e9n06Vj-646d6c6cNl0jUb4_5r5N8s6gY7X5X5f5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d5b5Y3t6n7r5d"></iframe>
+        <!-- Mermaid renders this on load -->
+        <div class="mermaid" style="padding:24px">
+stateDiagram-v2
+    [*] --> OPEN: sync job copies\nfrom internet_db
+    OPEN --> AWAITING_CUSTOMER: POST /appeals/{id}/respond\n— sets respondedAt
+    AWAITING_CUSTOMER --> CLOSED: auto-close:\nrespondedAt &gt; 7 days old
+    AWAITING_CUSTOMER --> AWAITING_CUSTOMER: &lt; 7 days: untouched
+    OPEN --> OPEN: auto-close ignores\nstatus filter
+    CLOSED --> CLOSED: second run does\nnot re-stamp
+        </div>
       </div>
 
-      <!-- Status flow + legend -->
       <div class="section-title" style="margin-top:28px">Status Flow</div>
       <div class="grid">
         <div class="card"><div class="label">Source → Staff</div><div class="value">Sync every 5 min</div></div>
@@ -262,24 +99,22 @@ a:hover{text-decoration:underline}
         <span class="legend-item"><span class="dot closed"></span> CLOSED</span>
       </div>
 
+      <div class="section-title" style="margin-top:32px">Key Safety Guards</div>
+      <div class="grid">
+        <div class="card"><div class="label">Idempotency</div><div class="value">intranet_appeals.id IS appeals.id</div></div>
+        <div class="card"><div class="label">Auto-close guard</div><div class="value">status + 7-day filter</div></div>
+        <div class="card"><div class="label">Schema</div><div class="value">no Lombok, JDK 21+</div></div>
+      </div>
     </div>
 
-    <!-- Sidebar content -->
     <div>
-
       <div class="section-title">Two Databases</div>
-      <div class="card">
-        <div class="label">internet_db.appeals</div><div class="value">Public record</div>
-        <div style="font-size:.78rem;color:var(--text-dim);margin-top:6px}">Raw, immutable.</div>
-      </div>
-      <div class="card">
-        <div class="label">intranet_db.intranet_appeals</div><div class="value">Staff workflow</div>
-        <div style="font-size:.78rem;color:var(--text-dim);margin-top:6px;">Mutable state.</div>
-      </div>
+      <div class="card"><div class="label">internet_db.appeals</div><div class="value">Public record</div><div style="font-size:.78rem;color:var(--text-dim);margin-top:6px">Raw, immutable.</div></div>
+      <div class="card"><div class="label">intranet_db.intranet_appeals</div><div class="value">Staff workflow</div><div style="font-size:.78rem;color:var(--text-dim);margin-top:6px">Mutable state.</div></div>
 
       <div class="section-title">Scheduled Jobs</div>
       <div class="job">
-        <div class="job-title">Sync <span class="job-cron">0 */5 * * * *</span></div>
+        <div class="job-title">Sync <span class="job-cron">0 /5 * * * *</span></div>
         <div class="job-desc">Copies appeals present in <code>internet_db</code> but absent from <code>intranet_db</code>. Idempotent by PK reuse. One log line per copied row.</div>
       </div>
       <div class="job">
@@ -289,9 +124,7 @@ a:hover{text-decoration:underline}
 
       <div class="section-title" style="margin-top:32px">REST API</div>
       <table>
-        <thead>
-          <tr><th>Method</th><th>Path</th><th>Writes to</th><th>Reads from</th><th>When used</th></tr>
-        </thead>
+        <thead><tr><th>Method</th><th>Path</th><th>Writes to</th><th>Reads from</th><th>When used</th></tr></thead>
         <tbody>
           <tr><td><code>POST</code></td><td><code>/appeals</code></td><td>internet_db</td><td>—</td><td>Customer submits an appeal. Not visible to staff until sync.</td></tr>
           <tr><td><code>GET</code></td><td><code>/appeals</code></td><td>—</td><td>intranet_db</td><td>Staff list view.</td></tr>
@@ -299,35 +132,12 @@ a:hover{text-decoration:underline}
           <tr><td><code>POST</code></td><td><code>/appeals/{id}/respond</code></td><td>intranet_db</td><td>intranet_db</td><td>Officer posts a response → sets AWAITING_CUSTOMER.</td></tr>
         </tbody>
       </table>
-
-      <div class="section-title" style="margin-top:28px">Key Safety Guards</div>
-      <div class="grid">
-        <div class="card"><div class="label">Idempotency</div><div class="value">intranet_appeals.id IS appeals.id</div></div>
-        <div class="card"><div class="label">Auto-close guard</div><div class="value">status + 7-day filter</div></div>
-        <div class="card"><div class="label">Schema</div><div class="value">no Lombok, JDK 21+</div></div>
-      </div>
-
     </div>
   </div>
 
   <footer>
-    <p>See <a href="https://github.com/yusoofsh/council-appeal-autoclose">the GitHub repo</a> for source code and <a href="/static/council-autoclose-diagram.html">this diagram's source HTML</a>.</p>
+    <p>GitHub: <a href="https://github.com/yusoofsh/council-appeal-autoclose">yusoofsh/council-appeal-autoclose</a> — Short link: <a href="https://yusoofsh.id/1HKh">yusoofsh.id/1HKh</a></p>
   </footer>
-
 </div>
-
-<!-- Mermaid flowchart for the state diagram -->
-<div class="merm-wrap">
-<code><span class="c">%% Status flow: forward-only, no rollback</span>
-<span class="s">stateDiagram-v2</span>
-    [<span class="s">*]</span> --&gt; OPEN: <span class="s">"sync job copies from</span> <span class="s">internet_db"</span>
-    OPEN --&gt; AWAITING_CUSTOMER: <span class="s">"POST /appeals/{id}/respond</span>
-    <span class="s">  — sets respondedAt"</span>
-    AWAITING_CUSTOMER --&gt; CLOSED: <span class="s">"auto-close: respondedAt &gt; 7 days"</span>
-    AWAITING_CUSTOMER --&gt; AWAITING_CUSTOMER: <span class="s">"< 7 days: untouched"</span>
-    OPEN --&gt; OPEN: <span class="s">"<auto-close ignores OPEN>"</span>
-    CLOSED --&gt; CLOSED: <span class="s">"<second run does not re-stamp>"</span></code>
-</div>
-
 </body>
 </html>
