@@ -19,12 +19,6 @@ cd appeal-backend  && mvn spring-boot:run -Dspring-boot.run.arguments="--server.
 cd appeal-frontend && npm install && npm run dev   # :5173, proxies /appeals to :8081
 ```
 
-## Try it without installing anything
-
-- **Live interactive demo** — submit appeals, run the jobs, warp the clock past the 7-day boundary: https://www.yusoofsh.id/jXgB
-- Architecture walkthrough (zoomable diagrams): https://www.yusoofsh.id/j9xP
-- Decisions & evidence: https://www.yusoofsh.id/C3uw
-
 ## Docs
 
 | File | Purpose |
