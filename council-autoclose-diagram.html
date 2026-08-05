@@ -2,12 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Council Appeal Auto-Close — System Architecture</title>
+<title>Council Appeal Auto-Close — Interactive Demo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  const isDark = true;
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#134e4a',
+      primaryBorderColor: '#14b8a6',
+      primaryTextColor: '#f0fdfa',
+      secondaryColor: '#1e293b',
+      secondaryBorderColor: '#059669',
+      secondaryTextColor: '#f1f5f9',
+      tertiaryColor: '#27201a',
+      tertiaryBorderColor: '#d97706',
+      tertiaryTextColor: '#fef3c7',
+      background: '#0d1117',
+      edgeLabelBackground: '#0d1117',
+      lineColor: '#64748b',
+      fontFamily: 'system-ui, -apple-system, sans-serif',
+      fontSize: '15px'
+    }
+  });
+</script>
 <style>
 :root{
-  --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --font-mono:"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
   --bg:#0d1117;
   --surface:#161b22;
   --surface-2:#1c2330;
@@ -15,202 +37,252 @@
   --text:#c9d1d9;
   --text-dim:#8b949e;
   --accent:#22d3ee;
-  --accent-dim:rgba(34,211,238,.1);
+  --code:#f0f6fc;
+  --mono:"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{
-  margin:0;
-  padding:40px 24px 60px;
-  font-family:var(--font-body);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   background:linear-gradient(135deg,var(--bg) 0%,var(--surface) 100%);
   color:var(--text);
+  line-height:1.6;
+  padding:40px 20px 80px;
   min-height:100dvh;
-  max-width:1100px;
-  width:100%;
-  margin:auto;
 }
-h1{
-  font-size:2rem;
-  font-weight:700;
-  margin:0 0 8px;
-  color:#fff;
-}
-h2{
-  font-size:1.25rem;
+.container{max-width:1200px;margin:0 auto}
+h1{font-size:2.5rem;font-weight:700;margin:0 0 12px;color:#fff;letter-spacing:-0.5px}
+.subtitle{color:var(--text-dim);margin:0 0 40px;font-size:1rem;max-width:680px}
+.section{margin:48px 0}
+.section-title{
+  font-size:1.35rem;
   font-weight:600;
-  margin:0;
+  color:var(--accent);
+  margin:0 0 20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
-hr{
-  border:none;
-  height:1px;
-  background:var(--border);
-  margin:48px 0;
+.section-title::before{content:"▶";font-size:0.9rem}
+.mermaid-wrap{
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:32px 24px;
+  overflow:auto;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:400px;
 }
-.wrap{
-  display:grid;
-  grid-template-columns:280px 1fr;
-  gap:32px;
-  align-items:start;
-}
-@media(max-width:780px){.wrap{grid-template-columns:1fr}}
 .card{
   background:var(--surface);
   border:1px solid var(--border);
   border-radius:10px;
-  padding:16px;
+  padding:20px;
+  margin-bottom:16px;
 }
 .card h3{
-  font-size:.85rem;
+  font-size:0.9rem;
   font-weight:600;
   text-transform:uppercase;
-  letter-spacing:.5px;
+  letter-spacing:0.5px;
   color:var(--text-dim);
   margin:0 0 12px;
-  display:flex;
-  align-items:center;
-  gap:8px;
 }
-.card h3:first-child{margin-top:0}
-.card p{margin:0 0 8px;line-height:1.5;color:var(--text)}
-.code-block{
-  background:var(--surface-2);
+.card p{margin:0 0 8px;color:var(--text);font-size:0.95rem}
+.card p:last-child{margin:0}
+.code-inline{
+  font-family:var(--mono);
+  background:rgba(34,211,238,0.1);
+  padding:2px 6px;
+  border-radius:4px;
+  color:var(--accent);
+  font-size:0.9em;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+@media(max-width:768px){.grid{grid-template-columns:1fr}}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.9rem;
+  background:var(--surface);
   border:1px solid var(--border);
-  border-radius:6px;
-  padding:14px;
-  font-family:var(--font-mono);
-  font-size:13px;
-  line-height:1.5;
-  white-space:pre-wrap;
-  overflow-x:auto;
+  border-radius:8px;
+  overflow:hidden;
 }
-.diagram-section{
-  margin-top:32px;
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--border)}
+th{
+  background:var(--surface-2);
+  color:var(--accent);
+  font-weight:600;
+  text-transform:uppercase;
+  font-size:0.8rem;
+  letter-spacing:0.5px;
 }
-.diagram-section h2{
-  display:flex;
-  align-items:center;
-  gap:8px;
+tr:last-child td{border-bottom:none}
+td code{
+  font-family:var(--mono);
+  background:rgba(34,211,238,0.12);
+  padding:2px 6px;
+  border-radius:3px;
+  color:var(--accent);
+  font-size:0.85em;
 }
-.mermaid-wrap{
+.feature-list{list-style:none;padding:0}
+.feature-list li{
+  padding:10px 0;
+  padding-left:28px;
   position:relative;
+  color:var(--text);
+}
+.feature-list li::before{
+  content:"✓";
+  position:absolute;
+  left:0;
+  color:var(--accent);
+  font-weight:700;
+  font-size:1.1rem;
+}
+.link-box{
   background:var(--surface-2);
   border:1px solid var(--border);
-  border-radius:10px;
-  padding:24px;
-  margin-top:12px;
-  overflow:auto;
+  border-radius:8px;
+  padding:20px;
+  margin-top:24px;
+  text-align:center;
 }
-.mermaid-wrap pre{
-  background:var(--bg);
-  color:#a5d48f;
-  padding:16px;
-  border-radius:6px;
-  font-size:12px;
+.link-box a{
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:600;
+  font-size:1.1rem;
 }
+.link-box a:hover{text-decoration:underline}
+.mermaid .nodeLabel{color:var(--text)!important}
+.mermaid .edgeLabel{color:var(--text-dim)!important;background-color:var(--bg)!important}
 </style>
-<script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  mermaid.initialize({
-    startOnLoad: true,
-    theme: 'base',
-    themeVariables: {
-      primaryColor: isDark ? '#134e4a' : '#f0f7fa',
-      primaryBorderColor: isDark ? '#14b8a6' : '#0d9488',
-      primaryTextColor: isDark ? '#e6f4ea' : '#134e4a',
-      secondaryColor: isDark ? '#1e293b' : '#f0f9f5',
-      secondaryBorderColor: isDark ? '#14b8a6' : '#0d9488',
-      secondaryTextColor: isDark ? '#d6e6f6' : '#1e293b',
-      background: isDark ? '#0d1117' : '#f8fafc',
-      edgeLabelBackground: isDark ? '#0d1117' : '#f8fafc',
-      fontFamily: 'var(--font-body)',
-      fontSize: '15px'
-    }
-  });
-</script>
 </head>
 <body>
-<div class="wrap">
-  <!-- Sidebar -->
-  <div>
-    <h1>Council Appeal Auto-Close</h1>
-    <p class="subtitle">Spring Boot + React demo with dual H2 databases, scheduled sync & auto-close</p>
-    <hr>
-    
-    <div class="card">
-      <h3>Quick Links</h3>
-      <p><strong>Backend:</strong> <code>appeal-backend/</code></p>
-      <p><strong>Frontend:</strong> <code>appeal-frontend/</code></p>
-      <p><strong>Docs:</strong> README.md, FUNCTIONAL.md, TECHNICAL.md, NOTES.md, CLAUDE.md</p>
-      <p><strong>Diagram:</strong> <a href="https://yusoofsh.id/1HKh">yusoofsh.id/1HKh</a></p>
-    </div>
+<div class="container">
+  <h1>Council Appeal Auto-Close System</h1>
+  <p class="subtitle">Spring Boot backend with dual H2 databases, scheduled sync & auto-close jobs, React staff UI</p>
 
-    <div class="card">
-      <h3>Endpoints</h3>
-      <p><code>POST /appeals</code> – customer submits (internet_db)</p>
-      <p><code>GET /appeals</code> – staff list (intranet_db)</p>
-      <p><code>POST /appeals/{id}/respond</code> – officer replies</p>
-    </div>
-
-    <div class="card">
-      <h3>Scheduled Jobs</h3>
-      <p><strong>Sync</strong> – every 5 min (cron: <code>0 */5 * * * *</code>)</p>
-      <p><strong>Auto-close</strong> – every 1 min demo (cron: <code>0 * * * * *</code>)</p>
-    </div>
-
-    <div class="card">
-      <h3>GitHub Repo</h3>
-      <p><a href="https://github.com/yusoofsh/council-appeal-autoclose">github.com/yusoofsh/council-appeal-autoclose</a></p>
+  <div class="section">
+    <h2 class="section-title">Architecture Flow</h2>
+    <div class="mermaid-wrap">
+      <pre class="mermaid">
+stateDiagram-v2
+    [*] --> OPEN: sync job copies
+    OPEN --> AWAITING_CUSTOMER: officer responds
+    AWAITING_CUSTOMER --> CLOSED: 7 days elapsed
+    AWAITING_CUSTOMER --> AWAITING_CUSTOMER: still fresh
+    CLOSED --> [*]
+      </pre>
     </div>
   </div>
 
-  <!-- Main Content -->
-  <div>
-    <div class="diagram-section">
-      <h2>Architecture Flow</h2>
-      <div class="mermaid-wrap">
-        <pre class="mermaid">
-stateDiagram-v2
-    [*] --> OPEN: sync job copies\nfrom internet_db
-    OPEN --> AWAITING_CUSTOMER: POST /respond\n— sets respondedAt
-    AWAITING_CUSTOMER --> CLOSED: auto-close:\nrespondedAt > 7 days
-    AWAITING_CUSTOMER --> AWAITING_CUSTOMER: &lt; 7 days: untouched
-    OPEN --> OPEN: ignored
-    CLOSED --> CLOSED: idempotent
-        </pre>
+  <div class="section">
+    <h2 class="section-title">Key Features</h2>
+    <ul class="feature-list">
+      <li>Two separate H2 databases: <code class="code-inline">internet_db</code> (customer submissions) and <code class="code-inline">intranet_db</code> (staff workflow)</li>
+      <li>Scheduled sync job (every 5 minutes) copies new appeals from internet to intranet</li>
+      <li>Auto-close job (every 1 minute for demo) closes appeals after 7 days of no customer reply</li>
+      <li>Spring Boot 3.2.1 backend with Java 21, React 18 frontend with Vite</li>
+      <li>Idempotent sync by reusing primary keys; auto-close guards with dual-condition query</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Database Schema</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>internet_db.appeals</h3>
+        <p><strong>Purpose:</strong> Public record (immutable)</p>
+        <p><strong>Columns:</strong> id, customerName, subject, message, submittedAt</p>
+        <p><strong>Written by:</strong> <code class="code-inline">POST /appeals</code></p>
+      </div>
+      <div class="card">
+        <h3>intranet_db.intranet_appeals</h3>
+        <p><strong>Purpose:</strong> Staff workflow (mutable)</p>
+        <p><strong>Columns:</strong> id, customerName, subject, message, submittedAt, status, officerResponse, respondedAt, closedAt, closeReason, lastUpdated</p>
+        <p><strong>Read by:</strong> <code class="code-inline">GET /appeals</code></p>
       </div>
     </div>
+  </div>
 
-    <div class="card" style="margin-top:24px">
-      <h3>Status Flow</h3>
-      <pre class="code-block">
-+------------------+         +----------------------+
-|  internet_db     |         |   intranet_db        |
-|  (raw appeals)   |  sync   |   (staff workflow)   |
-+------------------+--------->+----------------------+
-                               |  OPEN              |
-                               |    | respond         |
-                               |    v                 |
-                               |  AWAITING_CUSTOMER  |
-                               |    | auto-close      |
-                               |    v                 |
-                               |  CLOSED (7 days)    |
-      </pre>
-    </div>
+  <div class="section">
+    <h2 class="section-title">REST Endpoints</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Path</th>
+          <th>Purpose</th>
+          <th>Target DB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>POST</code></td>
+          <td><code>/appeals</code></td>
+          <td>Customer submits appeal</td>
+          <td>internet_db (write)</td>
+        </tr>
+        <tr>
+          <td><code>GET</code></td>
+          <td><code>/appeals</code></td>
+          <td>Staff list view</td>
+          <td>intranet_db (read)</td>
+        </tr>
+        <tr>
+          <td><code>GET</code></td>
+          <td><code>/appeals/{id}</code></td>
+          <td>Staff detail view</td>
+          <td>intranet_db (read)</td>
+        </tr>
+        <tr>
+          <td><code>POST</code></td>
+          <td><code>/appeals/{id}/respond</code></td>
+          <td>Officer posts response</td>
+          <td>intranet_db (write)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-    <div class="card" style="margin-top:16px">
-      <h3>Seed Data Snapshot</h3>
-      <pre class="code-block">
-#   ID | Customer        | Status  | Age    | Action needed
-#   1  | Aisha Rahman    | in DB   | 2h     | sync job
-#   2  | Tom Whitfield   | in DB   | 6h     | sync job
-#   3  | Priya Nair      | OPEN    | 2d     | officer response
-#   4  | Daniel Okoye    | CLOSED  | 8d     | auto-closed
-#   5  | Helen Brackley  | AWAITING| 6d     | kept open
-#   6  | Marcus Adeyemi  | CLOSED  | 30d    | resolved
-#   7  | Verification    | OPEN    | new    | sync job
-      </pre>
+  <div class="section">
+    <h2 class="section-title">Scheduled Jobs</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Sync Job</h3>
+        <p><strong>Cron:</strong> <code class="code-inline">0 */5 * * * *</code> (every 5 minutes)</p>
+        <p><strong>Action:</strong> Copies appeals present in internet_db but absent from intranet_db, sets status to OPEN</p>
+        <p><strong>Idempotency:</strong> Checks <code class="code-inline">existsById</code> before copying</p>
+      </div>
+      <div class="card">
+        <h3>Auto-Close Job</h3>
+        <p><strong>Cron:</strong> <code class="code-inline">0 * * * * *</code> (every 1 minute for demo)</p>
+        <p><strong>Action:</strong> Closes appeals with status AWAITING_CUSTOMER and respondedAt older than 7 days</p>
+        <p><strong>Guards:</strong> Status filter protects OPEN appeals; timestamp filter protects fresh appeals</p>
+      </div>
     </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-title">Demo Seed Data</h2>
+    <div class="card">
+      <p><strong>Appeal 1-2:</strong> Left in internet_db only (sync job work)</p>
+      <p><strong>Appeal 3:</strong> OPEN, 2 days old (survives auto-close)</p>
+      <p><strong>Appeal 4:</strong> AWAITING_CUSTOMER, 8 days old (must close)</p>
+      <p><strong>Appeal 5:</strong> AWAITING_CUSTOMER, 6 days old (must NOT close — boundary proof)</p>
+      <p><strong>Appeal 6:</strong> Already CLOSED (must not be re-stamped)</p>
+    </div>
+  </div>
+
+  <div class="link-box">
+    <p><strong>GitHub Repository:</strong></p>
+    <a href="https://github.com/yusoofsh/council-appeal-autoclose">github.com/yusoofsh/council-appeal-autoclose</a>
+    <p style="margin-top:16px;color:var(--text-dim);font-size:0.9rem">Includes README, FUNCTIONAL.md, TECHNICAL.md, NOTES.md, CLAUDE.md, and .cursorrules</p>
   </div>
 </div>
 </body>
