@@ -9,7 +9,7 @@ COPY appeal-frontend/ ./
 RUN npm run build
 
 # ---- Stage 2: build the Spring Boot backend (with the UI as static assets) ----
-FROM maven:3.9-eclipse-temurin-21 AS backend
+FROM maven:3.10.0-eclipse-temurin-27 AS backend
 WORKDIR /build
 COPY appeal-backend/pom.xml ./
 RUN mvn -B -q dependency:go-offline
