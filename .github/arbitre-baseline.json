@@ -19,43 +19,11 @@
     },
     {
       "file": ".github/workflows/ci.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "d7f5f896ffeafb87",
-      "context": "cd7f150951d944a4",
-      "occurrence": 0,
-      "message": "action \"actions/checkout@v7\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/ci.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "561fb8eb1aa36c61",
-      "context": "ebe55a57df17d91f",
-      "occurrence": 0,
-      "message": "action \"actions/setup-java@v6\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/ci.yml",
       "rule": "missing-timeout",
       "fingerprint": "732a11536352b6e1",
       "context": "e441624099c5dedb",
       "occurrence": 0,
       "message": "\"timeout-minutes\" is not set at this job. Set it to avoid wasting runner minutes when the job hangs. Set \"default-minutes\" in the \"missing-timeout\" rule options of the configuration to turn on the --fix fix"
-    },
-    {
-      "file": ".github/workflows/ci.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "965fe3d4e62f6211",
-      "context": "554fd73605a53be1",
-      "occurrence": 0,
-      "message": "action \"actions/checkout@v7\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/ci.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "f823d1a0bc3ab932",
-      "context": "a59e53526e033da2",
-      "occurrence": 0,
-      "message": "action \"actions/setup-node@v7\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
     },
     {
       "file": ".github/workflows/docker.yml",
@@ -83,49 +51,9 @@
     },
     {
       "file": ".github/workflows/docker.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "9085c0eae7165e94",
-      "context": "0d0224df958c2e18",
-      "occurrence": 0,
-      "message": "action \"actions/checkout@v7\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/docker.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "ab3f0c69ef6150a8",
-      "context": "2d5e085915cc4022",
-      "occurrence": 0,
-      "message": "action \"docker/setup-buildx-action@v4\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/docker.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "161ec4488286220f",
-      "context": "3155b188e98cb3a9",
-      "occurrence": 0,
-      "message": "action \"docker/login-action@v4\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/docker.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "49c441cf91f4877f",
-      "context": "ce0ed55b3ea75da6",
-      "occurrence": 0,
-      "message": "action \"docker/metadata-action@v6\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/docker.yml",
-      "rule": "unpinned-uses",
-      "fingerprint": "85e96befa498d172",
-      "context": "3331e6ee61af46df",
-      "occurrence": 0,
-      "message": "action \"docker/build-push-action@v7\" must be pinned to a full-length commit SHA like \"{owner}/{repo}@{sha}\" because the \"unpinned-uses\" rule is enabled"
-    },
-    {
-      "file": ".github/workflows/docker.yml",
       "rule": "cache-poisoning",
-      "fingerprint": "5d9eb9218cb31435",
-      "context": "045f4eca66df75b7",
+      "fingerprint": "1ac219acbbde5d02",
+      "context": "afeefd7e3cdb35c9",
       "occurrence": 0,
       "message": "docker/build-push-action restores a cache although the job pushes an image, so a poisoned cache entry can end up in the published artifacts. remove the \"cache-from\" input, or set \"cache-mode: none\" on the job"
     }
